@@ -1,0 +1,391 @@
+---
+title: Mette Money — Guia de implementação local
+version: '1.0.0'
+updated: '2026-12-04'
+status: Planejamento de desenvolvimento
+---
+
+# Mette Money — Ordem recomendada de implementação
+
+> Guia operacional complementar a `METTE_MONEY_PROJECT_SPEC.mdx`, versão 1.0.0. A especificação define o produto; este arquivo define como construí-lo, em qual ordem e quando considerar cada etapa concluída.
+
+export const Stage = ({number,title,children}) => <div style={{border:'1px solid #ccdcd5',borderRadius:12,padding:16,margin:'12px 0',borderLeft:'5px solid #14634d'}}><strong style={{color:'#14634d'}}>ETAPA {number}</strong><h3 style={{margin:'8px 0'}}>{title}</h3>{children}</div>;
+
+## 1. Estratégia de execução
+
+Nesta fase, tudo deverá funcionar no computador do desenvolvedor: Expo Web, PostgreSQL/Supabase Auth e backend Node.js quando necessário. O GitHub receberá somente código, documentação, migrations e testes fictícios. Não criar projeto Supabase remoto, não conectar Netlify, não configurar DNS, SMTP externo ou domínio. Não habilitar deploy automático. O domínio money.mette.com.br permanece reservado para a etapa futura.
+
+A aplicação continuará sendo online no sentido arquitetural: depende de comunicação com um servidor, mesmo que inicialmente esse servidor esteja na própria máquina. Não desenvolver sincronização offline.
+
+```mermaid
+flowchart TD
+ A[Expo Web local] --> B[API Supabase local com RLS]
+ A --> C[Backend Node local quando necessário]
+ C --> B
+ B --> D[(PostgreSQL local)]
+ B --> E[Auth e caixa de e-mail de teste]
+ F[Git local] --> G[GitHub somente código]
+ D --> H[Backup privado fora do Git]
+```
+
+**Regra de execução:** uma etapa por vez, com testes, documentação e commit antes de iniciar a próxima. Segurança e livro financeiro vêm antes do dashboard definitivo. Não substituir as regras aprovadas D01–D32 por conveniência técnica.
+
+| Ordem | Entrega | Dependência | Marco Git sugerido |
+|---|---|---|---|
+| 00 | Ambiente e repositório | Nenhuma | local-00 |
+| 01 | Interface base e arquitetura | 00 | local-01 |
+| 02 | Identidade, dispositivos e isolamento | 01 | local-02 |
+| 03 | Cadastros e livro de movimentos | 02 | local-03 |
+| 04 | Planejamento mensal | 03 | local-04 |
+| 05 | Cartões, faturas e parcelas | 04 | local-05 |
+| 06 | Conciliação, investimentos e câmbio | 05 | local-06 |
+| 07 | Dashboard, relatórios e alertas | 06 | local-07 |
+| 08 | Backup XLSX e recuperação | 07 | local-08 |
+| 09 | Revisão integrada e versão local | 08 | v0.1.0-local |
+| 10 | Publicação futura | Autorização expressa | Fora do escopo atual |
+
+## 2. Etapa 00 — Preparar o computador e o GitHub
+
+<Stage number="00" title="Fundação do ambiente local">Resultado: projeto vazio reproduzível, com frontend e banco local inicializados, sem qualquer publicação.</Stage>
+
+### Pré-requisitos
+
+- Node.js LTS compatível com Expo e Supabase CLI; npm; Git; Docker Desktop com engine funcionando (no Windows, WSL2 quando aplicável); editor de código.
+- Conta GitHub e repositório vazio. Recomenda-se privado durante desenvolvimento, com abertura futura mediante revisão; se público desde o início, aplicar as mesmas restrições de dados e segredos.
+- Não colocar a pasta de desenvolvimento dentro de uma pasta sincronizada que copie automaticamente o banco ou arquivos privados.
+- Usar inicialmente apenas dados fictícios. A primeira execução pode exigir internet para baixar dependências e imagens Docker.
+
+### Comandos de inicialização
+
+Executar em PowerShell ou terminal equivalente, a partir de uma pasta de trabalho. Os comandos são instruções, não foram executados nesta entrega. Verificar as versões compatíveis na documentação oficial e registrar versões efetivas no README.
+
+```bash
+node --version
+npm --version
+git --version
+docker version
+npx create-expo-app@latest mette-money
+cd mette-money
+npm install @supabase/supabase-js @tanstack/react-query zustand zod
+npm install -D supabase vitest
+npx expo install react-dom react-native-web @expo/metro-runtime
+npx supabase init
+npx supabase start
+npx supabase status
+npx expo start --web --localhost
+```
+
+O template Expo pode já incluir algumas dependências; manter a estrutura gerada e evitar criar dois diretórios de rotas (`app` e `src/app`). O comando de instalação deve ser ajustado à versão escolhida. Usar o lockfile para instalações reproduzíveis (`npm ci`). Registrar a versão Node em arquivo de configuração do projeto. Não usar `latest` indiscriminadamente após o bootstrap.
+
+O Supabase CLI informa os endereços locais da API, Studio e caixa de e-mail de testes. Usar esses endereços; não assumir portas fixas. Manter serviços acessíveis apenas localmente; verificar bindings Docker e firewall. Não criar túnel público.
+
+### Arquivos iniciais
+
+```text
+mette-money/
+  app/ ou src/app/       # rotas do template Expo
+  src/components/
+  src/features/
+  src/domain/
+  src/services/
+  src/schemas/
+  src/theme/
+  supabase/migrations/
+  supabase/tests/
+  supabase/seed.sql
+  netlify/functions/    # reservado para adaptador backend futuro/local
+  tests/
+  docs/
+    METTE_MONEY_PROJECT_SPEC.mdx
+    METTE_MONEY_IMPLEMENTATION_ROADMAP.mdx
+    CHANGELOG.md
+  README.md
+  AGENTS.md
+  .env.example
+  .gitignore
+```
+
+Criar `.env.local` ignorado pelo Git. `.env.example` contém somente nomes e exemplos inofensivos. Variáveis `EXPO_PUBLIC_` são públicas no bundle; nunca colocar chaves privilegiadas nelas. Credenciais administrativas exclusivamente no processo backend, se necessário. O frontend deve apontar apenas para o Supabase local nesta fase.
+
+Exemplo de exclusões adicionais ao `.gitignore` do template:
+
+```gitignore
+.env
+.env.*
+!.env.example
+node_modules/
+.expo/
+dist/
+coverage/
+.netlify/
+supabase/.temp/
+supabase/.branches/
+backups/
+private/
+*.xlsx
+*.db
+*.sqlite*
+*.dump
+*.pem
+*.key
+```
+
+Não ignorar migrations SQL, seed fictício, lockfile ou testes. Revisar arquivos rastreados mesmo quando já existe `.gitignore`.
+
+### Primeiro commit e backup de código
+
+Criar um repositório vazio no GitHub, sem integração de deploy. Caso o template já tenha Git inicializado, aproveitar o repositório. Revisar diff e executar scanner de segredos antes do commit.
+
+```bash
+git status
+git add .
+git diff --cached --stat
+git diff --cached
+git commit -m "chore: initialize local Mette Money project"
+git branch -M main
+git remote add origin <URL_DO_REPOSITORIO>
+git push -u origin main
+```
+
+Substituir o placeholder pela URL real apenas no terminal. Se `origin` já existir, conferir antes de alterar. Não inserir token na URL. Usar gerenciador de credenciais ou SSH. Habilitar proteção de conta GitHub e autenticação em duas etapas.
+
+### Critério de saída
+
+- [ ] Expo abre no navegador local.
+- [ ] Supabase local inicia e Studio abre.
+- [ ] Repositório contém somente código/documentação fictícia.
+- [ ] Nenhum deploy ou recurso remoto de banco configurado.
+- [ ] README explica instalação e inicialização.
+
+## 3. Etapa 01 — Interface base e convenções
+
+<Stage number="01" title="Estrutura visual antes das funcionalidades">Resultado: navegação responsiva e componentes reutilizáveis, sem simular segurança real.</Stage>
+
+1. Configurar TypeScript estrito, lint, scripts de teste e typecheck.
+2. Definir tokens de tema a partir da especificação: verde escuro, verde de ação, superfícies claras, espaçamento e tipografia; componentes com contraste e foco acessível.
+3. Criar rotas de login, verificação, seleção de ambiente, tabs Início/Mensal/Lançar/Cartões/Contas e configurações. Usar protótipos da seção 10 como referência, não como código de produção.
+4. Implementar componentes de moeda, formulário, confirmação, estados vazios, loading, erro e alerta. Não utilizar cálculos financeiros reais com ponto flutuante.
+5. Criar adaptadores de sessão, arquivos e backend; manter regras puras em `src/domain`. Usar TanStack Query para dados remotos e Zustand apenas para estado de interface.
+6. Configurar dados fictícios em fixtures claramente identificadas; remover mocks dos fluxos protegidos na etapa seguinte.
+
+**Aceite:** navegação em larguras de celular e desktop, formulários acessíveis, typecheck e testes iniciais aprovados. Nenhuma informação financeira real disponível em rotas fictícias. Commit `feat: establish application shell and design system`.
+
+## 4. Etapa 02 — Autenticação e segurança multiambiente
+
+<Stage number="02" title="Identidade, ambientes, Master e dispositivos">Resultado: dois ambientes fictícios isolados, com login real local e controle de acesso verificável.</Stage>
+
+### Ordem interna
+
+1. Criar migrations de perfis, status global, `workspaces`, `workspace_members`, convites, autorizações de criação, dispositivos e eventos de segurança, seguindo a seção 7 da especificação.
+2. Separar `is_admin` em registro protegido, default false, sem escrita pela API comum. Provisionamento Master apenas por acesso administrativo autorizado ao banco; procedimento privado fora deste documento. Não expor lista global a membros.
+3. Ativar RLS default deny; validar usuário, vínculo, ambiente ativo e autorização da sessão. Usar constraints compostas para impedir relações cruzadas. Aplicar proteção às funções, views, arquivos e canais de atualização.
+4. Implementar login e cadastro somente mediante convite, aceitação única vinculada a e-mail, criação de ambiente mediante autorização e seleção obrigatória quando houver múltiplos ambientes.
+5. Implementar e-mail de código para novos navegadores usando caixa de e-mail local. Desafio com validade, tentativas limitadas, uso único e proteção contra replay. Não registrar código ou token em logs.
+6. Fazer prova técnica de vinculação da aprovação à sessão autenticada. Se RLS não conseguir verificar a autorização com segurança, bloquear acesso financeiro direto e usar backend intermediário obrigatório. Não liberar uma API apenas porque a tela de verificação funciona.
+7. Implementar gerenciamento de sessões, revogação, troca de ambiente com limpeza de cache, recuperação de conta e painel Master de metadados/status. Master não lê dados financeiros automaticamente.
+8. Implementar auditoria administrativa e testes de inativação com sessão aberta; reativação não restaura sessões revogadas.
+
+### Gate de segurança obrigatório
+
+Testar T01–T05, T28 e T29 do documento principal. Criar dois usuários, dois ambientes e um usuário autorizado a ambos, todos fictícios. Testar chamadas diretas com sessão não aprovada, usuário inativo, workspace alheio, convite reutilizado e tentativa de alterar `is_admin`. Nenhum dado protegido poderá ser retornado.
+
+Não avançar se esse gate falhar. Commit `feat: enforce authentication and tenant isolation`.
+
+## 5. Etapa 03 — Cadastros e núcleo financeiro
+
+<Stage number="03" title="Construir o livro de movimentos">Resultado: saldos reais calculados a partir de registros, e não de campos sobrescritos.</Stage>
+
+1. Criar instituições, titulares, contas individuais/compartilhadas, categorias e moedas BRL/USD/EUR. Definir flags de inclusão no disponível.
+2. Criar transações, partidas, transferências, auditoria e controle de versão. Usar inteiros em unidades mínimas e cotações decimais exatas; não converter bigint em Number sem validar faixa.
+3. Criar saldo inicial como movimento de abertura, sem contabilizá-lo como receita comum.
+4. Implementar entrada, saída, transferência e estorno por operações transacionais. Aplicar idempotência e autorização no servidor, constraints de moeda e ambiente, rollback e controle de concorrência.
+5. Criar telas de cadastro, lista de contas, saldo inicial, lançamento simples e histórico. Permitir negativo com alerta.
+6. Implementar consulta de saldos por conta e data. Sem cartões ou recorrências ainda.
+
+**Aceite:** T14, T15, T18, T19, T26; saldo inicial 300 em duas contas, transferência 150 resulta 150 e 450, total 600 sem receita/despesa. Duplo clique não duplica. Commit `feat: implement financial ledger and accounts`.
+
+## 6. Etapa 04 — Planejamento mensal
+
+<Stage number="04" title="Substituir as abas mensais da planilha">Resultado: contas a pagar e receber com previsão e liquidação, recorrências e histórico.</Stage>
+
+1. Criar períodos, orçamentos, recorrências, obrigações, recebíveis e liquidações conforme modelo principal.
+2. Implementar previsão, confirmação, pagamento/recebimento parcial em contas distintas, cancelamento e juros/multas vinculados.
+3. Criar orçamento único por categoria, separado das obrigações. Não somar orçamento novamente aos gastos que o consomem.
+4. Implementar preview de virada do mês e geração atômica por confirmação, com regras individuais de valor. Pendências permanecem na competência original e são exibidas no mês atual sem duplicar.
+5. Criar tela mensal, detalhe de obrigação, recebimento/pagamento e histórico. Permitir edições retroativas auditadas; marcar conciliações impactadas para revisão quando o módulo existir.
+6. Manter datas de competência e de caixa separadas; prever ligação a parcelas sem criá-las neste módulo.
+
+**Aceite:** T06, T07, T27, T31; repetir geração não duplica; pagar 800 de conta 2.000 deixa 1.200 pendentes; previsão sozinha não altera saldo. Commit `feat: add monthly planning and settlements`.
+
+## 7. Etapa 05 — Cartões e faturas
+
+<Stage number="05" title="Motor de cartões consolidados">Resultado: banco e titular com vários cartões nomeáveis, fatura unificada e consolidação por categoria.</Stage>
+
+1. Criar grupo de faturamento por banco/titular, cartões físicos/virtuais/adicionais e categorias favoritas inicialmente zeradas.
+2. Implementar compras rápidas e detalhadas como registros individuais; total derivado. Não armazenar PAN completo/CVV.
+3. Implementar calendário de fechamento, vencimento, faturas por ciclo, correção manual auditada e compras em ciclos futuros.
+4. Gerar todas as parcelas futuras, distribuir centavos e manter compromisso total. A virada mensal não recria parcelas.
+5. Implementar pagamento integral e parcial: alocação proporcional ajustável, saída bancária única, atualização das categorias de competência. Não zerar outros ciclos.
+6. Implementar antecipação de parcelas futuras com destino, desconto e histórico; antecipação não implica pagamento. Preservar competência original como proposta até confirmação explícita da interpretação D19 para parceladas.
+7. Implementar estornos, devoluções e histórico. Bloquear sobrepagamento até fluxo específico, conforme proposta da especificação.
+8. Criar telas de cartões, grupo/fatura, expansão de cartões adicionais, compra rápida, parcelas, antecipação e confirmação de pagamento.
+
+**Aceite:** T08–T13, T18, T30. Testar quatro cartões na mesma fatura, outra fatura futura e pagamento cruzando dezembro/janeiro. Despesa à vista paga deve aparecer na competência da compra; caixa na data real. Commit `feat: implement credit cards invoices and installments`.
+
+## 8. Etapa 06 — Conciliação, investimentos e câmbio
+
+<Stage number="06" title="Conferir o dinheiro que realmente existe">Resultado: conciliação por conta, sem ajustar saldo silenciosamente.</Stage>
+
+1. Criar snapshots, sessões de conciliação e itens de justificativa. Registrar data de referência do saldo real e comparar com livro na mesma data.
+2. Oferecer conciliação individual ou conjunta. Vincular obrigações, receitas, transferências e novos movimentos reais.
+3. Sugerir transferências possíveis, nunca registrar automaticamente. Diferenças opostas não comprovam transferência.
+4. Exigir diferença zero em cada conta para finalizar. Rascunho não concluído é proposta; nunca mostrar como conciliado. Revalidar versões/saldos antes do commit.
+5. Implementar aplicação, resgate e rendimento; aplicações/resgates não são receita/despesa fictícia. Investimentos ocultos por padrão no disponível.
+6. Manter moeda original e cotação histórica em conversões, cotação manual atual para patrimônio; registrar taxas separadamente quando existirem.
+7. Criar telas de contas, patrimônio, conversão e assistente de conciliação.
+
+**Aceite:** T16, T17, T20–T22. A=100, B=450, C=300 partindo de 300 cada: transferência confirmada 150 de A para B e despesa 50 de A justificam tudo. Diferenças +50 e −50 em contas distintas não permitem finalizar. Commit `feat: implement reconciliation and assets`.
+
+## 9. Etapa 07 — Dashboard, relatórios e alertas
+
+<Stage number="07" title="Transformar registros em informação útil">Resultado: resumo coerente com o livro, planejamento e cartões.</Stage>
+
+1. Criar consultas derivadas de saldo disponível, receitas realizadas/previstas, despesas pagas/pendentes, cartão comprometido, orçamento restante e projeção de caixa.
+2. Separar competência de fluxo de caixa; pendências atrasadas incluídas uma vez; excluir investimentos do disponível por padrão. Nunca duplicar fatura e suas categorias.
+3. Implementar dashboard, visão mensal consolidada, histórico por categoria/cartão/conta e navegação por período.
+4. Criar alertas internos configuráveis: vencimentos, negativo, conciliação e virada mensal. Para e-mail, usar adaptador e caixa de testes local; não enviar mensagens reais nesta fase. Definir deduplicação e consentimento/configurações.
+5. Conferir números do dashboard contra consultas do livro e cenários de teste, inclusive alterações retroativas.
+
+**Aceite:** T26, T30, T31 e testes de projeção, isolamento e alertas repetidos. Commit `feat: add financial dashboard and notifications`.
+
+## 10. Etapa 08 — Backup XLSX e restauração
+
+<Stage number="08" title="Garantir portabilidade e recuperação">Resultado: exportação completa de ambiente e recuperação comprovada em banco local.</Stage>
+
+1. Escolher biblioteca XLSX mantida e compatível com a plataforma. Exportar snapshot consistente, manifesto versionado, IDs como texto, valores exatos, relações e resumo legível conforme seção 9 da especificação.
+2. Permitir exportação por todos os membros ativos do ambiente. Excluir credenciais, tokens, Master, autorização de dispositivos e dados de outros ambientes.
+3. Validar planilha importada como dado não confiável: tamanho, estrutura, fórmulas, tipos, referências, moedas, checksums e duplicidades. Neutralizar formula injection. Não executar fórmulas.
+4. Implementar dry-run e preview; restaurar em novo ambiente autorizado, mesclar com revisão de conflitos, substituir com confirmação explícita. Restringir restauração a administrador/proprietário; exigir backup prévio e autorização recente.
+5. Executar restauração transacional, remapear relações e conferir todos os saldos, faturas e alocações. Não restaurar credenciais nem elevar privilégios.
+6. Criar tela Dados e backups, status, histórico, instrução sobre arquivo XLSX não criptografado e aviso de privacidade.
+7. Documentar backup técnico do PostgreSQL e recuperação de identidade separadamente. Testar restauração em instância descartável. Guardar backups cifrados fora do Git.
+
+**Aceite:** T23–T25, T32. Exportar ambiente fictício, restaurar em outro autorizado e comparar totais e relações; arquivo inválido não deixa alterações parciais. Commit `feat: implement portable backups and recovery`.
+
+## 11. Etapa 09 — Homologação local
+
+<Stage number="09" title="Primeira versão utilizável localmente">Resultado: versão local reproduzível, sem publicação.</Stage>
+
+- Executar todos os testes T01–T32, incluindo testes unitários, integração PostgreSQL, concorrência, E2E mobile/desktop e restauração.
+- Realizar build web local com `npx expo export --platform web`; servir o build localmente e testar atualização de página e rotas protegidas. Não executar comando de deploy.
+- Revisar dependências, secrets, logs, RLS, RPC, autenticação e caches. Confirmar que não há segredos no bundle nem dados reais no histórico Git.
+- Recriar ambiente de testes vazio a partir das migrations e seed fictício. Fazer teste de recuperação em banco descartável.
+- Revisar acessibilidade, tamanhos de tela, teclado e estados de erro/conexão. Para teste no celular real, usar rede privada controlada com firewall; localhost no celular é o próprio celular. Não expor Studio, banco ou credenciais e não utilizar túnel público. Preferir primeiro a emulação no navegador.
+- Atualizar especificação, changelog, instruções e decisões pendentes. Criar tag `v0.1.0-local` somente depois da aprovação.
+
+**Gate final:** todos os testes aprovados, recuperação comprovada, ausência de segredos, autorização de dispositivos efetiva, dados isolados. Se não passar, manter apenas fixtures fictícias; não iniciar uso com finanças reais.
+
+## 12. Rotina diária de desenvolvimento
+
+Em cada sessão, iniciar Docker, abrir terminal na raiz, restaurar dependências se necessário, iniciar Supabase e Expo.
+
+```bash
+npm ci
+npx supabase start
+npx expo start --web --localhost
+```
+
+Em outro terminal, quando os scripts tiverem sido definidos na etapa 01:
+
+```bash
+npm run lint
+npm run typecheck
+npm test
+npx supabase test db
+```
+
+Para criar migrations:
+
+```bash
+npx supabase migration new nome_descritivo
+npx supabase migration up --local
+```
+
+Revisar a migration antes de aplicar; não alterar migration já compartilhada, criar nova correção. Confirmar a sintaxe na versão fixada da CLI. `npx supabase db reset` é destrutivo: usar somente em banco local descartável com fixtures, nunca em banco com dados reais sem backup e autorização. Não executar `supabase link`, `db push` ou comandos de deploy nesta fase.
+
+Para operações de backend necessárias, manter regras em módulos TypeScript testáveis e usar adaptador Node local; quando apropriado, instalar Netlify CLI como dependência de desenvolvimento e configurar `netlify dev` em modo local, sem vincular site remoto. Escolher uma única origem local para cookies/sessões e testar as proteções. Não introduzir um servidor separado permanente sem necessidade.
+
+### Fluxo Git por tarefa
+
+```bash
+git switch -c feat/nome-da-tarefa
+# desenvolver, testar e revisar
+git status
+git diff
+git add <ARQUIVOS_REVISADOS>
+git diff --cached
+git commit -m "feat: describe change"
+git push -u origin feat/nome-da-tarefa
+```
+
+Substituir placeholders antes de executar. Revisar e integrar à main somente após aceite. Fazer push ao término de cada tarefa/etapa. Evitar commits genéricos ou incluir arquivos não revisados. As tags locais podem ser enviadas explicitamente após validação.
+
+**GitHub não é backup do banco.** O código e migrations permitem recriar a estrutura, mas não recuperam dados financeiros ou identidades. Manter cópias privadas cifradas dos dados e testar restauração. No Windows, manter proteção de disco e acesso local restrito. Se um segredo for publicado, revogar/rotacionar imediatamente; excluir o arquivo do último commit não elimina o histórico.
+
+## 13. Controle de execução
+
+| Etapa | Status inicial | Evidência de conclusão |
+|---|---|---|
+| 00 | Não iniciada | Setup reproduzível + commit |
+| 01 | Não iniciada | Navegação e testes base |
+| 02 | Não iniciada | Gate de segurança |
+| 03 | Não iniciada | Livro financeiro consistente |
+| 04 | Não iniciada | Planejamento sem duplicidade |
+| 05 | Não iniciada | Faturas e parcelas verificadas |
+| 06 | Não iniciada | Conciliação zero por conta |
+| 07 | Não iniciada | Indicadores e alertas conferidos |
+| 08 | Não iniciada | Round-trip XLSX aprovado |
+| 09 | Não iniciada | Homologação e tag local |
+
+Atualizar status e evidências a cada entrega. Um módulo não é concluído apenas porque a tela está pronta. Registrar testes, migrations, decisões, riscos e commit correspondente. Não atualizar retrospectivamente testes para esconder falhas de implementação.
+
+## 14. Prompt inicial para o agente de desenvolvimento
+
+Copiar este texto para a ferramenta de desenvolvimento que tiver acesso à pasta do projeto:
+
+```text
+Você é responsável pela implementação do Mette Money.
+Leia integralmente docs/METTE_MONEY_PROJECT_SPEC.mdx e
+ docs/METTE_MONEY_IMPLEMENTATION_ROADMAP.mdx (ou os arquivos equivalentes
+na pasta inicial). Preserve as decisões D01–D32.
+
+Execute exclusivamente a etapa 00 neste primeiro ciclo.
+Inspecione o diretório e as ferramentas já instaladas antes de criar arquivos.
+Prepare Expo + TypeScript, Supabase local, Git, documentação e .gitignore.
+Use dados fictícios. Não crie serviços remotos, não publique, não altere DNS,
+não conecte Netlify e não envie credenciais ou dados financeiros ao GitHub.
+Não execute comandos destrutivos sem aprovação. Não sobrescreva trabalho existente.
+Caso falte uma dependência, explique a instalação e o bloqueio.
+
+Ao concluir, apresente: arquivos criados/alterados, comandos executados,
+testes e resultados reais, pendências, revisão de segredos e próximo passo.
+Não declare testes aprovados sem executá-los. Não avance à etapa 01 antes
+ de validar o gate da etapa 00. Atualize documentação e changelog.
+Prepare o commit; só faça push para o repositório autorizado e revisado.
+```
+
+Para cada etapa seguinte, substituir somente o número e objetivo, informar o commit anterior e exigir os respectivos critérios de aceite. Se houver conflito com a especificação, registrar divergência e solicitar decisão antes de modificar regra financeira aprovada.
+
+## 15. Publicação futura — não executar agora
+
+Quando houver autorização: separar ambientes dev/test/prod, verificar limites e termos dos provedores, criar Supabase remoto, configurar SMTP, HTTPS, Netlify e domínio, revisar políticas de privacidade e licença, validar migração e recuperação. Nenhum dado local deve ser enviado automaticamente. A escolha final da arquitetura híbrida depende do gate de autorização de dispositivos da etapa 02.
+
+## 16. Referências e limites deste guia
+
+- [Supabase CLI e desenvolvimento local](https://supabase.com/docs/guides/local-development/cli/getting-started)
+- [Workflow local Supabase](https://supabase.com/docs/guides/local-development/cli-workflows)
+- [Criar projeto Expo](https://docs.expo.dev/get-started/create-a-project/)
+- [Expo Web](https://docs.expo.dev/workflow/web/)
+- [Netlify — desenvolvimento local](https://docs.netlify.com/build/server/local-development/)
+
+Referências consultadas em 04/12/2026. Guia elaborado a partir da especificação V1.0.0. A divisão em dez etapas locais, tags, comandos de bootstrap e recomendação de repositório privado inicial são propostas operacionais, não mudanças de regras de negócio. Nenhum comando de instalação, teste, commit, push ou deploy foi executado nesta entrega; o MDX é documentação, não software funcional. Componentes JSX são estáticos e não foram compilados em renderizador MDX. Versões e sintaxe devem ser confirmadas durante o setup.

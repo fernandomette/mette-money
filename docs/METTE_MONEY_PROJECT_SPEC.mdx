@@ -1,0 +1,414 @@
+---
+title: Mette Money — Especificação do produto
+version: '1.0.0'
+status: Planejamento aprovado com decisões técnicas propostas
+updated: '2026-12-04'
+---
+
+# Mette Money
+
+> money.mette.com.br — Controle financeiro familiar, simples como uma planilha e consistente como um sistema financeiro.
+
+Documento vivo, versionado junto ao código. Não contém credenciais, dados reais, identificadores de produção ou instruções de provisionamento privilegiado. Os exemplos são fictícios. **MDX é a documentação, não a aplicação.** Renderizar com um ambiente MDX que suporte JSX (por exemplo, Docusaurus); diagramas Mermaid em blocos de código exigem integração Mermaid. Sem essa integração, os blocos continuam legíveis como texto.
+
+export const money = n => new Intl.NumberFormat('pt-BR', {style:'currency',currency:'BRL'}).format(n);
+
+export const Screen = ({title, children, nav=true}) => <div style={{maxWidth:390,margin:'20px auto',border:'1px solid #a5b8b1',borderRadius:24,overflow:'hidden',background:'#f5f8f6',color:'#142d27',fontFamily:'system-ui,sans-serif',boxShadow:'0 5px 18px #00000012'}}><div style={{background:'#142d27',color:'white',padding:18}}><small>mette.money</small><h3 style={{color:'white',margin:'8px 0 0'}}>{title}</h3></div><div style={{padding:16}}>{children}</div>{nav && <div style={{borderTop:'1px solid #d3e0da',padding:'14px 5px',display:'flex',justifyContent:'space-around',fontSize:11}}>{['Início','Mensal','＋ Lançar','Cartões','Contas'].map(x=><span key={x}>{x}</span>)}</div>}</div>;
+export const Panel = ({title,value,detail,children}) => <div style={{background:'white',border:'1px solid #d3e0da',padding:12,borderRadius:12,marginBottom:9}}><small>{title}</small>{value!==undefined && <div style={{fontSize:24,fontWeight:650}}>{value}</div>}{detail && <div style={{fontSize:12,color:'#52685f'}}>{detail}</div>}{children}</div>;
+export const Line = ({name,value,detail}) => <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:12,borderBottom:'1px solid #e2eae6',padding:'10px 0'}}><div>{name}{detail && <div style={{fontSize:11,color:'#52685f'}}>{detail}</div>}</div><strong style={{textAlign:'right',fontSize:13}}>{value}</strong></div>;
+export const Action = ({children}) => <div style={{background:'#14634d',color:'white',borderRadius:9,padding:12,textAlign:'center',marginTop:12,fontWeight:600}}>{children}</div>;
+export const Field = ({label,value}) => <div style={{marginBottom:10}}><small>{label}</small><div style={{border:'1px solid #b8c9c1',background:'white',borderRadius:8,padding:10,marginTop:4}}>{value}</div></div>;
+
+## 1. Escopo e decisões
+
+Objetivo: planejar receitas e despesas, registrar movimentos reais, administrar cartões e conciliar saldos individuais e compartilhados. Inicialmente web responsiva online; futura aplicação iOS/Android com reaproveitamento do domínio e componentes. Não executar pagamentos bancários: “pagar” significa registrar um pagamento ocorrido externamente. Sem Open Finance, importação da planilha antiga, funcionamento offline ou investimentos por ativo na V1.
+
+### Registro de decisões aprovadas
+
+| ID | Decisão |
+|---|---|
+| D01 | Ambiente familiar, contas individuais e compartilhadas |
+| D02 | Todos os membros visualizam e editam dados financeiros do próprio ambiente |
+| D03 | Criação de ambiente somente mediante convite/autorização |
+| D04 | Virada do mês mediante confirmação |
+| D05 | Método de previsão recorrente por despesa |
+| D06 | Pendência permanece no mês original e aparece no atual sem duplicação |
+| D07 | Cartões: lançamento rápido por categoria ou detalhado; sem duplicidade |
+| D08 | Fechamento automático da fatura, com correção manual |
+| D09 | Conciliação individual ou conjunta |
+| D10 | Sugestão de transferência exige confirmação |
+| D11 | Aplicações, resgates e rendimentos |
+| D12 | BRL, USD, EUR; cotação manual |
+| D13 | MEI/empresarial como categoria no ambiente familiar |
+| D14 | Início do zero com saldos iniciais |
+| D15 | Somente online |
+| D16 | Meses anteriores editáveis, com auditoria |
+| D17 | Pagamento parcial de fatura proporcional, ajuste manual |
+| D18 | Todas as parcelas futuras e compromisso total visíveis |
+| D19 | Despesa paga atribuída ao mês da compra (parcela: competência própria, interpretação proposta); caixa na data real |
+| D20 | Conciliação só finaliza com todas as diferenças zeradas |
+| D21 | Cancelamento mantém histórico e retira obrigação da previsão |
+| D22 | Orçamento mensal por categoria compartilhado entre meios de pagamento |
+| D23 | E-mail e senha; código por e-mail em novo dispositivo |
+| D24 | Todos os membros podem exportar XLSX do ambiente |
+| D25 | Cotação histórica por conversão e atual para patrimônio |
+| D26 | Saldo negativo permitido com alerta |
+| D27 | Alertas internos e e-mail configuráveis |
+| D28 | Gerar recorrências, receitas e parcelas na confirmação do novo mês, sem duplicar existentes |
+| D29 | Master global: is_admin alterável apenas administrativamente no banco; ativar/inativar usuários e ambientes |
+| D30 | Fatura por banco, titular e grupo; cartões físicos, virtuais e adicionais nomeáveis |
+| D31 | Antecipação de parcelas futuras |
+| D32 | Backup XLSX recuperável; arquitetura multi-tenant; domínio money.mette.com.br |
+
+## 2. Arquitetura
+
+Proposta técnica: Expo + React Native Web + TypeScript, Expo Router, TanStack Query, Zustand para estado local, Zod para validação, PostgreSQL/Supabase Auth, Netlify para web e Functions Node.js, GitHub para versionamento, testes Vitest e integração PostgreSQL. Supabase Client com chave publicável e sessão do usuário para consultas autorizadas; operações financeiras críticas exclusivamente por RPC transacional. Node.js serverless para convites, verificação de dispositivo, exportação/restauração e e-mail quando necessário. Sem servidor dedicado inicialmente. Verificar limites e termos vigentes antes de publicar; custo zero é objetivo, não garantia.
+
+```mermaid
+flowchart TD
+ U[Browser / futuro app] --> W[Expo / Netlify]
+ W --> A[Supabase Auth]
+ W --> Q[API de leitura com RLS]
+ W --> F[Netlify Functions]
+ F --> P[RPC transacional]
+ Q --> DB[(PostgreSQL)]
+ P --> DB
+ F --> E[SMTP transacional]
+ DB --> B[Backup autorizado]
+```
+
+Código compartilhado: regras puras, tipos, esquemas, serviços e componentes. Adaptadores web/native para sessão, download, upload, biometria futura. Sem armazenar dados financeiros persistentes no browser na V1. Não colocar cache autenticado em service worker, CDN ou logs públicos. Limpar cache ao trocar ambiente/sair. HTTPS obrigatório. Chave publicável não é segredo; nenhuma chave privilegiada no bundle.
+
+## 3. Identidade, ambientes e segurança
+
+### Fluxos
+
+1. Primeiro acesso: convite válido e e-mail verificado; cadastrar senha; validar navegador por código; aceitar convite; criar ambiente se houver autorização específica ou entrar no ambiente convidado.
+2. Login: autenticar, conferir status global, verificar dispositivo/sessão; somente então listar vínculos ativos. Zero vínculos: tela de convite/aguardo. Um vínculo: entrada direta (proposta). Vários: sempre selecionar após login. Troca de ambiente sem logout.
+3. Convites: acesso a ambiente existente ou autorização de criação. Token aleatório, expirável, uso único, vinculado ao e-mail normalizado, aceitação atômica. Revogação administrativa. Não permitir cadastro público irrestrito.
+4. Dispositivo: navegador/instalação, não hardware permanente; credencial aleatória protegida, armazenar hash no servidor, vincular sessão, usuário e validade. Novo navegador, limpeza de cookies ou revogação exige código novamente. Código de e-mail é camada adicional, não MFA forte independente. Proteger contra tentativas repetidas, replay, enumeração e abuso de envio; expiração curta e limites configuráveis privados. Não confiar em fingerprint ou flag no frontend.
+5. A autorização de dispositivo deve ser aplicada em toda leitura e escrita protegida, inclusive acesso direto à API/RPC. Proposta: vincular sessão autenticada verificável a autorização registrada no servidor, validar em RLS/RPC ou bloquear acesso direto e intermediar por backend caso não seja viável. Não lançar até teste provar que uma sessão Supabase sem aprovação de dispositivo não consegue ler dados. Cookie seguro HttpOnly/Secure/SameSite onde aplicável; proteção CSRF; revalidar sessão e revogação. Não expor tokens por URL ou logs.
+6. Recuperação: e-mail verificado, invalidar sessões conforme política; não reativar usuário inativo por redefinição de senha. Tela de dispositivos, revogação individual e demais sessões. Ações sensíveis exigem autenticação recente; Master preferencialmente TOTP adicional (proposta, não substitui decisão D23 para membros).
+
+### Permissões
+
+| Ação | Membro | Admin do ambiente | Proprietário | Master global |
+|---|---|---|---|---|
+| Ler/editar finanças | Sim | Sim | Sim | Só se membro autorizado |
+| Exportar XLSX | Sim | Sim | Sim | Só se membro autorizado |
+| Convidar/remover membros | Não | Sim, exceto proprietário | Sim | Gestão global de status |
+| Restaurar dados | Não | Sim | Sim | Só com autorização no ambiente |
+| Excluir/transferir ambiente | Não | Não | Sim, protegido | Inativar/reativar |
+| Listar usuários/ambientes globais | Não | Não | Não | Sim |
+| Alterar is_admin | Não | Não | Não | Não via aplicação |
+
+`is_admin` boolean default false em registro protegido, sem permissão de escrita pelo usuário ou API comum. Não usar metadados editáveis pelo usuário para autorização. Master vê metadados administrativos, não extratos/saldos por padrão. Inativação de usuário bloqueia todos os ambientes; inativação de vínculo bloqueia apenas aquele ambiente; inativação de ambiente bloqueia todos os membros naquele ambiente. Reativação não revalida automaticamente sessões revogadas. Exibir mensagem de contato com administração. Auditoria de toda alteração de status; preservar histórico.
+
+### Isolamento e acesso ao banco
+
+Um projeto PostgreSQL, UUID de ambiente em toda entidade financeira. RLS default deny para leitura/escrita, validar associação ativa, status do ambiente/usuário e sessão aprovada. Chaves estrangeiras compostas (workspace_id,id) evitam relações cruzadas. RLS também em views, arquivos, exportações, funções e canais de atualização. Views devem respeitar identidade do solicitante; funções privilegiadas com escopo mínimo, autorização explícita e grants restritos. Nunca confiar no workspace_id enviado sem validação. Master não usa chave administrativa no cliente. Testes de acesso cruzado obrigatórios.
+
+### Operação segura e repositório público
+
+Publicar schema, migrations sem segredos, documentação, testes e seed fictício. Nunca planilha pessoal, backup, tokens, chaves de serviço, senha, credencial SMTP, conexão de produção, IDs reais, segredos de assinatura ou procedimentos internos de elevação. Configurar secrets no ambiente do deploy e usar .env.example apenas com nomes. Secret scanning, revisão de dependências, segregação dev/test/prod, rotação em caso de incidente. Criptografia em trânsito e armazenamento conforme provedor; não prometer E2EE. Segurança depende de controles verificáveis, não de ocultar a arquitetura. Políticas de retenção e privacidade antes de abrir a terceiros.
+
+## 4. Regras financeiras gerais
+
+- Dinheiro: inteiros em unidades mínimas (centavos para BRL/USD/EUR), bigint ou numeric exato; não usar float. Cotações decimal de precisão definida. Arredondamento determinístico, sobra de centavo atribuída de modo estável. Datas de negócio no fuso do ambiente; timestamps UTC. Moeda obrigatória.
+- Livro central de movimentos: saldo inicial + entradas - saídas + transferências líquidas. Saldos derivados, não sobrescritos. Cada operação gera evento e partidas vinculadas; somente movimentos efetivos afetam caixa. Contra-partida contábil interna para entradas/saídas; transferências atômicas. Não exigir que soma nominal de moedas distintas seja zero.
+- Status: previsto, confirmado, parcial, pago/recebido, cancelado; vencido derivado de vencimento e saldo pendente. Previsão não altera saldo. Valor previsto, confirmado, pago e pendente distintos. Pagamentos/recebimentos múltiplos, por diferentes contas. Juros/multas como item adicional ligado à obrigação. Estornos compensatórios, nunca apagar movimento conciliado.
+- Categoria única por ambiente, subcategorias, titular e agrupamento. Orçamento não é obrigação adicional: não somar previsão da categoria com compras que a consomem. Categoria pode conter contas recorrentes e gastos variáveis. Arquivar categoria usada, sem apagar histórico.
+- Planejamento mensal: preview de recorrências, receitas e parcelas; confirmar geração atômica. Chave única regra+competência e parcela+compra+índice. Reexecutar não duplica. Métodos: valor fixo, último pago, último previsto, média de 3 meses disponíveis, sem valor, não repetir. Sem histórico: pedir valor ou deixar pendente. Mês original mantém obrigação atrasada; visão atual lista pendências anteriores uma vez. Alterar período passado recalcula visões afetadas e sinaliza conciliações impactadas.
+- Orçamento restante = orçamento - despesas já comprometidas naquele período (pagas + pendentes não canceladas, sem contar o mesmo gasto duas vezes). Projeção de caixa = saldo disponível calculado + recebimentos futuros ainda pendentes - saídas futuras ainda pendentes, incluindo faturas pela data de vencimento e atrasados sem duplicação. Mostrar diferença entre orçamento e fluxo; saldo negativo gera alerta, não bloqueio.
+- Entrada inesperada pode ser criada diretamente como recebida. Despesa inesperada pode ser criada como paga. Registrar conta, data, categoria, valor e usuário. Transferência própria não é receita nem despesa.
+
+## 5. Cartões e parcelamentos
+
+Hierarquia instituição → titular → grupo de faturamento → cartões nomeáveis. Um banco/titular pode possuir mais de um grupo quando houver faturas independentes. Cartão tem nome, tipo, situação, moeda, grupo e categorias favoritas zeradas. Não armazenar PAN completo, CVV ou credenciais bancárias. Últimos quatro dígitos opcionais.
+
+Compra rápida: categoria, valor, cartão, data; detalhada: descrição, parcelas, observação, categoria e data. Ambas criam registro individual; total por categoria é derivado. Edição de acumulado, se oferecida, registra diferença explícita, não sobrescreve histórico. Fechamento/vencimento por grupo, mês de fatura calculado pelo ciclo com correção manual auditada. Fatura aberta, fechada, parcial, paga, vencida; novas compras após fechamento vão à fatura correta. Não zerar compras futuras ao pagar uma fatura.
+
+Pagamento: selecionar grupo/fatura, conta, data e valor efetivamente pago. Uma operação atômica cria saída bancária e alocações por item de fatura/categoria; não cria segunda saída por categoria. Pagamento integral zera pendência daquela fatura e consolida categorias no financeiro geral. Parcial: ratear sobre valores pendentes proporcionais, permitir ajuste manual, total das alocações igual ao pagamento; nenhuma alocação supera pendência; arredondar em centavos. Pagamento superior à dívida exige tratamento de crédito/estorno explícito (proposta: bloquear até fluxo próprio).
+
+| Exemplo | Compra dezembro | Fatura paga janeiro |
+|---|---:|---:|
+| Comida e Limpeza cartão A | 450 | 450 quitados em dezembro |
+| Comida e Limpeza cartão B | 350 | 350 quitados em dezembro |
+| Pagamento direto em dezembro | 200 | sem nova saída |
+| Total categoria paga dezembro | 200 antes da fatura | 1000 após confirmação |
+| Saída da conta em janeiro | 0 | 800 |
+
+Data original da compra imutável salvo correção auditada. Competência da compra à vista = mês da compra. Para parceladas, proposta: competência de cada parcela no mês previsto originalmente, preservada na antecipação; exibir também data original da compra. Isso evita imputar todas as parcelas futuras ao primeiro mês. Validar esta interpretação antes de codificar o relatório. Caixa sempre na data efetiva.
+
+Parcelamento: criar todas as parcelas de uma vez; distribuir centavos para somar total exato. Compromisso total e cronograma futuros. Virada do mês apenas materializa visualização, não recria parcelas. Antecipação: selecionar parcelas não pagas, fatura de destino e desconto real informado; guardar competência e vencimento originais, novo vencimento, desconto e histórico. Desconto reduz obrigação, não cria receita fictícia. Antecipação não equivale a pagamento; quitação depende do pagamento confirmado. Proibir antecipar a mesma parcela duas vezes; tratar estornos e devoluções por eventos ligados à compra. Não prever automaticamente juros do banco.
+
+## 6. Conciliação, patrimônio e câmbio
+
+Conciliação pode iniciar por uma conta ou todas. Capturar saldo real e instante de referência. Comparar saldo calculado até o mesmo instante. Diferença = real - calculado. Positiva: entrada a justificar; negativa: saída. Mostrar saldo inicial, movimentos já registrados, diferença e candidatos. Sugestão de transferência por sinais/valores compatíveis, nunca confirmação automática. Vincular movimento existente ou registrar pagamento/recebimento/transferência real, sem duplicar. Saldos não provam ausência de erros compensatórios: permitir revisão de extrato manual. Somente finalizar quando cada conta selecionada fecha em centavos e não há item sem justificativa. Pode abandonar a sessão sem finalizar; proposta: guardar rascunho sem selo de conciliado e sem ajuste artificial de saldo. Operações efetivamente confirmadas permanecem auditadas. Revalidar versão e saldo no commit; concorrência invalida snapshot desatualizado. Correção retroativa marca conciliação afetada para revisão.
+
+Exemplo: A=300→100, B=300→450, C=300→300. Confirmar transferência A→B de 150 e despesa A de 50; três diferenças zeradas; patrimônio disponível 850; despesas 50, receitas 0. Alternativamente, se não houve transferência, registrar saída 200 e entrada 150. Nunca inferir qual ocorreu apenas pelo saldo.
+
+Contas: instituição, nome, titular individual/compartilhado, tipo (corrente, espécie, poupança, investimento, reserva, benefício, empresarial), moeda, inclusão no disponível, saldo inicial e data. Saldo inicial é movimento de abertura, não receita. Investimentos ocultos visualmente por padrão, não permissão de privacidade. Aplicação/resgate: transferência entre contas próprias; rendimentos e perdas: eventos próprios, distinguir realizados e valorização manual; valorização não é caixa corrente. Tarifas registradas separadamente. Patrimônio bruto e líquido (deduzir dívidas de cartão e demais obrigações conforme definição de relatório) identificados separadamente; não chamar saldo disponível de patrimônio líquido.
+
+Câmbio: manter moeda original; conversão registra valor origem/destino, cotação efetiva, data, tarifa e ambos os movimentos. Cotação histórica não muda ao atualizar cotação atual. Patrimônio convertido usa taxa manual atual com data visível, mostrar indisponível se faltar cotação. Não somar moedas diretamente. Transferência em moedas distintas exige ambos os valores e taxa; spread/tarifa explicitados quando conhecidos.
+
+## 7. Modelo relacional lógico
+
+Todas as entidades financeiras incluem workspace_id, UUID id, created_at, updated_at, version e ator quando aplicável. FK composta por ambiente. Tabelas de identidade global são exceção. Valores abaixo são especificação lógica, não DDL pronto para produção.
+
+| Entidade | Campos específicos / relacionamentos |
+|---|---|
+| profiles | auth_user_id, nome, status; is_admin em campo/tabela protegida |
+| user_devices | user_id, nome, tipo, browser, credential_hash, verified_at, revoked_at |
+| device_sessions | user_id, device_id, referência de sessão verificável, expires_at, revoked_at |
+| security_challenges | user_id, finalidade, hash, validade, tentativas, consumed_at; privado |
+| workspaces | nome, tipo, owner_id, base_currency, timezone, status |
+| workspace_members | workspace_id, user_id, role, status; unique workspace/user |
+| workspace_invitations | workspace_id, email, role, token_hash, expiry, status |
+| workspace_creation_grants | email/user_id, token_hash, validade, consumed_at |
+| institutions | nome, status |
+| account_holders | nome, tipo individual/compartilhado, user_id opcional |
+| financial_accounts | institution_id, holder_id, nome, tipo, currency, include_available, status |
+| categories | parent_id, nome, tipo receita/despesa, status |
+| financial_periods | ano, mês; unique workspace/ano/mês |
+| monthly_budgets | period_id, category_id, valor, moeda; unique categoria/período/moeda |
+| recurring_rules | categoria, tipo, frequência, dia, valor/método, início/fim, status |
+| payables / receivables | period_id, category_id, rule_id opcional, titular, descrição, previsto, confirmado, due_date, status |
+| settlements | obrigação, transaction_id, amount, date, tipo; FK explícita a pagar ou receber |
+| transactions | tipo, data efetiva, moeda, descrição, idempotency_key, reversal_of, ator |
+| transaction_entries | transaction_id, financial_account_id ou contraparte interna, signed_amount, currency |
+| transfers | transaction_id, origem, destino, amounts, conversion_id opcional |
+| billing_groups | institution_id, holder_id, currency, fechamento, vencimento, status |
+| credit_cards | billing_group_id, nome, tipo, last4 opcional, status |
+| card_categories | card_id, category_id, ordem; unique card/category |
+| card_purchases | card_id, category_id, data, descrição, valor, moeda, quantidade parcelas |
+| card_installments | purchase_id, index, original_period_id, original_due_date, invoice_id, gross_amount, discount, net_amount, status |
+| card_invoices | billing_group_id, ciclo, close_date, due_date, status; unique grupo/ciclo |
+| invoice_payments | invoice_id, transaction_id, valor, data |
+| invoice_payment_allocations | invoice_payment_id, installment_id, amount; unique pagamento/parcela |
+| installment_advances | installment_id, fatura anterior/destino, desconto, data, ator |
+| balance_snapshots | financial_account_id, observed_amount, observed_at, calculated_amount, version |
+| reconciliations | status, started_at, finished_at, ator |
+| reconciliation_items | reconciliation_id, snapshot_id, transaction_id opcional, diferença, justificativa |
+| investment_transactions | transaction_id, investment_account_id, tipo, valor |
+| investment_positions | account_id, valuation_date, amount; snapshot de avaliação, não saldo sobrescrito |
+| exchange_rates | base, quote, rate, rate_date, source manual |
+| currency_conversions | transaction_id, origem/destino moeda e valor, taxa histórica, tarifa |
+| notification_preferences | user_id, workspace_id, tipo, canal, enabled |
+| notifications | recipient_id, tipo, referência, read_at, dedup_key |
+| audit_logs | ator, entidade, id, ação, before/after filtrados, timestamp, request_id |
+| security_events | ator, tipo, alvo, timestamp, resultado; sem segredos |
+| backup_exports / backup_imports | ator, versão formato, status, checksum, contagens, data; sem conteúdo financeiro em logs |
+
+```mermaid
+erDiagram
+ PROFILES ||--o{ WORKSPACE_MEMBERS : belongs
+ WORKSPACES ||--o{ WORKSPACE_MEMBERS : includes
+ WORKSPACES ||--o{ FINANCIAL_ACCOUNTS : owns
+ WORKSPACES ||--o{ CATEGORIES : owns
+ ACCOUNT_HOLDERS ||--o{ BILLING_GROUPS : holds
+ INSTITUTIONS ||--o{ BILLING_GROUPS : issues
+ BILLING_GROUPS ||--o{ CREDIT_CARDS : groups
+ BILLING_GROUPS ||--o{ CARD_INVOICES : bills
+ CREDIT_CARDS ||--o{ CARD_PURCHASES : records
+ CATEGORIES ||--o{ CARD_PURCHASES : classifies
+ CARD_PURCHASES ||--|{ CARD_INSTALLMENTS : splits
+ CARD_INVOICES ||--o{ CARD_INSTALLMENTS : includes
+ CARD_INVOICES ||--o{ INVOICE_PAYMENTS : settles
+ INVOICE_PAYMENTS ||--o{ INVOICE_PAYMENT_ALLOCATIONS : allocates
+ CARD_INSTALLMENTS ||--o{ INVOICE_PAYMENT_ALLOCATIONS : receives
+ TRANSACTIONS ||--o{ TRANSACTION_ENTRIES : posts
+ FINANCIAL_ACCOUNTS ||--o{ TRANSACTION_ENTRIES : receives
+ TRANSACTIONS ||--o{ INVOICE_PAYMENTS : funds
+ FINANCIAL_PERIODS ||--o{ PAYABLES : plans
+ FINANCIAL_PERIODS ||--o{ RECEIVABLES : plans
+ FINANCIAL_PERIODS ||--o{ MONTHLY_BUDGETS : budgets
+ CATEGORIES ||--o{ MONTHLY_BUDGETS : defines
+ PAYABLES ||--o{ SETTLEMENTS : settles
+ RECEIVABLES ||--o{ SETTLEMENTS : settles
+ TRANSACTIONS ||--o{ SETTLEMENTS : posts
+ RECONCILIATIONS ||--o{ RECONCILIATION_ITEMS : includes
+ FINANCIAL_ACCOUNTS ||--o{ BALANCE_SNAPSHOTS : observed
+ BALANCE_SNAPSHOTS ||--o{ RECONCILIATION_ITEMS : checks
+```
+
+## 8. Contratos de operação e consistência
+
+Operações lógicas (nomes ilustrativos): create_workspace, accept_invitation, verify_device, generate_period, create_purchase, advance_installments, settle_payable, settle_receivable, pay_invoice, transfer_funds, finalize_reconciliation, reverse_transaction, export_workspace, restore_workspace, set_user_status, set_workspace_status. Entrada validada no servidor; identidade inferida da sessão e não do payload. Operações mutáveis retornam ID, nova versão, estado e erro estruturado; 401/403 para autenticação/autorização, 409 para conflito, 422 para validação, sem detalhes internos. Lock transacional dos registros financeiros relevantes, idempotency key única no ambiente/operação com hash do payload, rollback integral em falha. Atualização de registro exige expected_version; conflito mostra versão anterior e atual e solicita revisão. Nunca last-write-wins silencioso para valores. Realtime opcional apenas para invalidação de cache autorizada. Não manter acesso de leitura direto se a autorização de dispositivo não puder ser aplicada corretamente.
+
+## 9. Backup e recuperação
+
+Exportar XLSX a qualquer momento por membro ativo, apenas ambiente autorizado, snapshot consistente. Abas: README/Resumo, Manifest, Instituições, Titulares, Contas, Categorias, Períodos, Orçamentos, Recorrências, Pagar, Receber, Liquidações, Movimentos, Partidas, Transferências, Grupos, Cartões, Favoritas, Compras, Parcelas, Faturas, Pagamentos, Alocações, Antecipações, Conciliações, Saldos, Itens, Investimentos, Cotações, Conversões, Auditoria financeira. Manifesto: schema_version, export_id, data, moeda, contagens, checksum de conteúdo canônico; checksum detecta corrupção, não autentica origem. IDs como texto, valores exatos como texto decimal/unidades mínimas, datas ISO. Resumo legível separado dos dados estruturados. Não exportar usuários de autenticação, tokens, hashes de senha, credenciais, status Master ou autorizações de dispositivo. Referências a atores exportadas minimamente e remapeadas na restauração.
+
+Importar apenas formato de backup suportado (não planilha antiga). Validar tipo/tamanho, schema, chaves, relações, moedas, totais, duplicidades, fórmulas e conteúdo malicioso; tratar células como dados, não executar fórmulas; neutralizar formula injection na exportação. Prévia e dry-run, backup prévio, confirmação recente e autorização de admin/proprietário. Modos: novo ambiente autorizado com remapeamento completo de IDs; mesclar registros por identidade e versão com revisão de conflitos; substituir dados financeiros com confirmação explícita, sem alterar usuários/permissões. Transação única ou staging + commit atômico, conferir totais/saldos, registrar auditoria, rollback em falha. Backup não contém credenciais: acesso reconfigurado separadamente em desastre. XLSX comum não é criptografado; aviso de privacidade e opção futura de contêiner criptografado. Backup técnico PostgreSQL externo criptografado e teste periódico de recuperação, incluindo plano separado de identidade. Não depender do plano gratuito para retenção automática.
+
+## 10. Design system e protótipos
+
+Proposta visual, não identidade final aprovada. Verde escuro #142D27, verde de ação #14634D, destaque #34D399, fundo #F5F8F6, texto #142D27, erro #B42318, alerta #946200. Tipografia system sans, base 16px, títulos 20–28px, números tabulares, espaçamento 4/8/12/16/24, raios 8/12/24. Alvos de toque >=44px, contraste WCAG AA, foco visível, navegação por teclado, leitor de tela, status com texto além de cor, tema escuro futuro. Mobile 320–767, tablet 768–1023, desktop >=1024 (proposta). Menu inferior mobile, lateral desktop; tabelas adaptadas para cards; cabeçalho com período e ambiente. Estados loading, vazio, erro, sem conexão, conflito, sem acesso, sucesso; nunca exibir dados de ambiente anterior durante carregamento. Valores fictícios; componentes JSX abaixo são maquetes estáticas, não formulários funcionais.
+
+### 10.1 Acesso e verificação
+<Screen title="Entrar" nav={false}><Field label="E-mail" value="usuario@exemplo.com"/><Field label="Senha" value="••••••••"/><Action>Entrar</Action><p>Esqueci minha senha · Tenho um convite</p></Screen>
+<Screen title="Novo dispositivo" nav={false}><p>Enviamos um código ao seu e-mail verificado.</p><Field label="Código de segurança" value="— — — — — —"/><Field label="Nome do dispositivo" value="Meu celular"/><Action>Validar acesso</Action><p>Reenviar código · Voltar</p></Screen>
+<Screen title="Escolher ambiente" nav={false}><Panel title="Financeiro familiar" detail="Proprietário · Ativo"/><Panel title="Outro ambiente" detail="Membro · Ativo"/><Action>Criar ambiente (se autorizado)</Action></Screen>
+<Screen title="Novo ambiente" nav={false}><Field label="Nome" value="Financeiro familiar"/><Field label="Tipo" value="Familiar"/><Field label="Moeda / fuso" value="BRL · America/Sao_Paulo"/><Action>Criar ambiente</Action></Screen>
+<Screen title="Acesso inativo" nav={false}><Panel title="Acesso temporariamente bloqueado" detail="Entre em contato com a administração para solicitar reativação."/><Action>Sair</Action></Screen>
+
+### 10.2 Dashboard e mensal
+<Screen title="Dezembro 2026"><Panel title="Saldo disponível" value={money(8450)} detail="4 contas · investimentos ocultos"/><Panel title="Receitas recebidas" value={money(8500)} detail="Previsto: R$ 10.000"/><Panel title="Despesas pagas" value={money(4800)} detail="Competência mensal"/><Panel title="Faturas pendentes" value={money(1800)}/><Panel title="Saldo projetado" value={money(7550)}/><Action>Conferir saldos</Action></Screen>
+<Screen title="Planejamento mensal"><Panel title="Apartamento"><Line name="Condomínio" value="R$ 480" detail="Pago"/><Line name="Energia" value="R$ 180" detail="Pendente"/><Line name="Comida e Limpeza" value="R$ 200 pagos" detail="Orçamento 1.200 · Cartão 800 · Livre 200"/></Panel><Panel title="Pendências anteriores" detail="Aparecem aqui sem duplicar obrigação"/><Action>Adicionar despesa ou receita</Action></Screen>
+<Screen title="Gerar janeiro"><Line name="Despesas recorrentes" value="12"/><Line name="Receitas recorrentes" value="2"/><Line name="Parcelas já previstas" value="6"/><p>Revisar valores antes de gerar. Parcelas existentes não serão duplicadas.</p><Action>Confirmar geração</Action></Screen>
+<Screen title="Detalhe da despesa"><Field label="Descrição" value="Energia"/><Field label="Previsto / confirmado" value="R$ 180 / R$ 165"/><Field label="Vencimento" value="15/12"/><Field label="Recorrência" value="Último valor pago"/><Action>Registrar pagamento</Action><p>Editar · Cancelar · Histórico</p></Screen>
+<Screen title="Receitas"><Line name="Salário" value="R$ 6.000" detail="Recebido"/><Line name="Receita extra" value="R$ 1.200" detail="Pendente"/><Action>Registrar recebimento</Action></Screen>
+<Screen title="Novo lançamento"><Field label="Tipo" value="Despesa / Receita / Transferência / Cartão"/><Field label="Valor" value="R$ 0,00"/><Field label="Categoria" value="Selecionar"/><Field label="Conta e data" value="Selecionar"/><Action>Salvar lançamento</Action></Screen>
+<Screen title="Registrar pagamento"><Field label="Obrigação" value="Energia"/><Field label="Valor efetivo" value="R$ 165,00"/><Field label="Conta de origem" value="Conta corrente"/><Field label="Data do pagamento" value="15/12"/><Action>Confirmar registro</Action></Screen>
+
+### 10.3 Cartões
+<Screen title="Cartões"><Panel title="Revolut · Titular A" value={money(2200)} detail="Fatura consolidada · 4 cartões · 20/12"><Line name="Principal" value="R$ 720"/><Line name="Compras online" value="R$ 450"/><Line name="Adicional 01" value="R$ 800"/><Line name="Adicional 02" value="R$ 230"/></Panel><Panel title="C6 · Titular A" value={money(530)} detail="Outro grupo de faturamento"/><Action>Adicionar cartão</Action></Screen>
+<Screen title="Configurar cartão"><Field label="Banco / titular" value="Revolut / Titular A"/><Field label="Grupo de faturamento" value="Fatura principal"/><Field label="Nome personalizado" value="Compras online"/><Field label="Tipo" value="Virtual"/><Field label="Categorias favoritas" value="Comida e Limpeza · Combustível"/><Action>Salvar cartão</Action></Screen>
+<Screen title="Cartão principal"><Panel title="Pendente neste ciclo" value={money(720)}/><Line name="Comida e Limpeza" value="R$ 450  +"/><Line name="Combustível" value="R$ 180  +"/><Line name="Farmácia" value="R$ 90  +"/><Line name="Outros" value="R$ 0  +"/><Action>Adicionar gasto</Action><p>Histórico · Próximas faturas</p></Screen>
+<Screen title="Compra no cartão"><Field label="Cartão / categoria" value="Principal / Comida e Limpeza"/><Field label="Valor" value="R$ 50,00"/><Field label="Parcelas / data" value="1× · Hoje"/><Field label="Descrição opcional" value="Supermercado"/><Action>Registrar compra</Action></Screen>
+<Screen title="Pagar fatura"><Panel title="Revolut · Titular A" value={money(2200)}/><Field label="Conta de origem" value="Selecionar conta"/><Field label="Valor pago" value="R$ 1.100,00"/><Field label="Distribuição" value="Proporcional · Editar rateio"/><Field label="Data efetiva" value="Selecionar"/><Action>Confirmar pagamento</Action></Screen>
+<Screen title="Parcelas futuras"><Panel title="Notebook" value={money(1200)} detail="6× R$ 200 · 3 pagas"/><Line name="Março · 4/6" value="R$ 200"/><Line name="Abril · 5/6" value="R$ 200"/><Line name="Maio · 6/6" value="R$ 200"/><Action>Antecipar parcelas</Action></Screen>
+<Screen title="Antecipação"><Field label="Parcelas selecionadas" value="4/6 e 5/6"/><Field label="Fatura destino" value="Próxima fatura"/><Field label="Desconto real" value="R$ 20"/><Panel title="Valor antecipado líquido" value={money(380)} detail="Ainda não pago"/><Action>Confirmar antecipação</Action></Screen>
+
+### 10.4 Contas e conciliação
+<Screen title="Minhas contas"><Panel title="Disponível" value={money(900)}/><Line name="Banco A" value="R$ 300"/><Line name="Banco B" value="R$ 300"/><Line name="Banco C" value="R$ 300"/><Panel title="Investimentos" value="••••••" detail="Toque para revelar"/><Action>Conciliar contas</Action></Screen>
+<Screen title="Cadastrar conta"><Field label="Instituição / nome" value="Banco A / Corrente"/><Field label="Titular / moeda" value="Individual / BRL"/><Field label="Saldo inicial e data" value="R$ 300 · 01/12"/><Field label="Incluir no disponível" value="Sim"/><Action>Salvar conta</Action></Screen>
+<Screen title="Conferir saldos"><Field label="Banco A · calculado 300" value="100,00"/><Field label="Banco B · calculado 300" value="450,00"/><Field label="Banco C · calculado 300" value="300,00"/><Action>Comparar saldos</Action></Screen>
+<Screen title="Justificar diferenças"><Line name="Banco A" value="− R$ 200"/><Line name="Banco B" value="+ R$ 150"/><Panel title="Possível transferência" detail="Banco A → B · R$ 150 · Confirmar ou rejeitar"/><Panel title="Saída restante" value="R$ 50" detail="Vincular despesa existente ou criar"/><Action>Revisar conciliação</Action></Screen>
+<Screen title="Conciliação final"><Line name="Banco A" value="R$ 0 diferença"/><Line name="Banco B" value="R$ 0 diferença"/><Line name="Banco C" value="R$ 0 diferença"/><Panel title="Saldo total conferido" value={money(850)}/><Action>Finalizar conciliação</Action></Screen>
+<Screen title="Transferência"><Field label="Origem" value="Banco A"/><Field label="Destino" value="Banco B"/><Field label="Valor / data" value="R$ 150 · Hoje"/><Action>Registrar transferência</Action></Screen>
+<Screen title="Investimentos"><Panel title="Reservas e aplicações" value="••••••" detail="Oculto por padrão"/><Line name="Aplicação" value="Registrar"/><Line name="Resgate" value="Registrar"/><Line name="Rendimento / perda" value="Registrar"/></Screen>
+<Screen title="Conversão de moeda"><Field label="Origem" value="BRL 550,00"/><Field label="Destino" value="USD 100,00"/><Field label="Cotação efetiva" value="5,50 BRL/USD"/><Field label="Tarifa separada" value="R$ 0"/><Action>Registrar conversão</Action></Screen>
+
+### 10.5 Administração, configurações e dados
+<Screen title="Configurações"><Line name="Ambiente e membros" value="›"/><Line name="Categorias e recorrências" value="›"/><Line name="Dispositivos e segurança" value="›"/><Line name="Alertas e e-mail" value="›"/><Line name="Backup e recuperação" value="›"/><Line name="Relatórios e histórico" value="›"/><Line name="Trocar ambiente / sair" value="›"/></Screen>
+<Screen title="Membros e convites"><Line name="Usuário A" value="Proprietário"/><Line name="Usuário B" value="Membro"/><Field label="Convidar e-mail" value="usuario@exemplo.com"/><Action>Enviar convite</Action></Screen>
+<Screen title="Segurança"><Line name="Meu celular" value="Atual"/><Line name="Computador" value="Revogar"/><Action>Desconectar outros dispositivos</Action></Screen>
+<Screen title="Categorias"><Line name="Apartamento" value="Editar"/><Line name="Comida e Limpeza" value="Editar"/><Line name="Empresarial / MEI" value="Editar"/><Action>Nova categoria</Action></Screen>
+<Screen title="Alertas"><Line name="Vencimento de conta" value="Interno + e-mail"/><Line name="Fatura próxima" value="Interno"/><Line name="Saldo negativo" value="Interno"/><Line name="Conciliação pendente" value="Interno + e-mail"/></Screen>
+<Screen title="Backup e recuperação"><Panel title="Exportar Excel" detail="Dados completos do ambiente · arquivo não criptografado"/><Action>Gerar XLSX</Action><Panel title="Restaurar backup" detail="Somente proprietário/admin · validação prévia"/><Action>Selecionar arquivo</Action></Screen>
+<Screen title="Prévia da restauração"><Line name="Novos registros" value="20"/><Line name="Conflitos" value="2"/><Line name="Destino" value="Ambiente autorizado"/><Field label="Modo" value="Mesclar / Novo / Substituir"/><p>Resolver conflitos e gerar cópia prévia antes da confirmação.</p><Action>Revisar restauração</Action></Screen>
+<Screen title="Relatórios e histórico"><Field label="Período e visão" value="Dezembro · Competência / Caixa"/><Line name="Comida e Limpeza" value="R$ 1.000"/><Line name="Fluxo bancário" value="Consultar"/><Line name="Alterações" value="Consultar"/></Screen>
+<Screen title="Administração Master" nav={false}><Panel title="Ambientes" value="4" detail="Metadados administrativos"/><Line name="Família A" value="Inativar"/><Line name="Família B" value="Inativar"/><Line name="Ambiente teste" value="Reativar"/><Action>Gerenciar usuários</Action><p>Emitir autorização de criação · Auditoria</p></Screen>
+<Screen title="Master · Usuários" nav={false}><Field label="Pesquisar" value="Nome ou e-mail"/><Line name="Usuário A" value="Ativo" detail="2 ambientes"/><Line name="Usuário B" value="Inativo" detail="Reativar acesso"/><Action>Consultar vínculos</Action></Screen>
+
+## 11. Navegação e comportamento por tela
+
+| Rota conceitual | Regras e ações |
+|---|---|
+| /login, /recover, /invite, /verify | Sem dados financeiros; estados expirado, inválido, inativo, reenvio e recuperação |
+| /workspaces, /workspaces/new | Lista somente vínculos permitidos; autorização de criação obrigatória |
+| /w/:id/home | Saldo disponível, entradas, pagas, pendências, projeção, alertas, ocultar investimentos |
+| /w/:id/monthly | Seletor mês, filtro titular/categoria/status; orçamento, competência, caixa, pendências anteriores |
+| /w/:id/monthly/generate | Prévia de recorrências, receitas e parcelas; confirmação idempotente |
+| /w/:id/expenses/:id e revenues/:id | Detalhe, pagamentos parciais, histórico, cancelamento, correção/estorno |
+| /w/:id/new | Entrada, saída, transferência ou compra; campos contextuais; confirmação |
+| /w/:id/cards | Banco/titular/grupo, fatura consolidada, cartões expansíveis, ciclos |
+| /w/:id/cards/new e :id | Nome, tipo, grupo, favoritas; lançamentos rápidos/detalhados; histórico |
+| /w/:id/invoices/:id | Itens, status, fechamento manual auditado, pagamento parcial/integral, rateio |
+| /w/:id/installments | Cronograma, compromissos futuros, antecipação e descontos |
+| /w/:id/accounts | Contas, saldo calculado, saldo conferido e data, tipo, titular, moeda |
+| /w/:id/accounts/new | Cadastro e saldo de abertura |
+| /w/:id/reconcile | Individual ou conjunta; saldo observado, justificativas, revisão e finalização |
+| /w/:id/transfers | Origem/destino, moeda, data, valor; não receita/despesa |
+| /w/:id/investments e exchange | Aplicação/resgate/rendimento; cotação manual e conversão |
+| /w/:id/settings | Membros, convites, categorias, recorrências, preferências e troca de ambiente |
+| /settings/security | Dispositivos, revogação, senha, eventos de segurança próprios |
+| /w/:id/backups | Exportação, aviso privacidade, restauração com prévia e conflitos |
+| /w/:id/reports | Competência, caixa, compromissos, patrimônio bruto/líquido, filtros |
+| /w/:id/audit | Histórico de alterações do ambiente |
+| /admin e /admin/users | Master, metadados, status e convites de criação; sem acesso automático a finanças |
+
+Alertas: vencimento, atraso, fatura, saldo negativo, conciliação a revisar; preferência por usuário/ambiente/canal, deduplicação por evento, não incluir valores sensíveis em e-mail por padrão. In-app com lido/não lido. Agendamento e entrega por função protegida ou serviço autorizado, verificar limites gratuitos. Convites e segurança não dependem de preferências promocionais.
+
+## 12. Critérios de aceitação e testes
+
+| ID | Cenário | Resultado obrigatório |
+|---|---|---|
+| T01 | Usuário A troca workspace_id por B | Nenhum dado de B retornado em API, RPC, arquivo ou realtime |
+| T02 | Usuário altera is_admin via cliente | Operação negada; sem promoção |
+| T03 | Sessão válida sem dispositivo aprovado | Nenhuma leitura/escrita financeira, inclusive chamada direta |
+| T04 | Inativar ambiente/usuário com sessão aberta | Acesso bloqueado na próxima operação; cache removido |
+| T05 | Convite reutilizado ou e-mail divergente | Negado sem criar vínculo |
+| T06 | Repetir geração mensal | Nenhuma duplicação de conta/parcela |
+| T07 | Pagamento parcial em dois bancos | Saldo de cada banco correto; pendência restante exata |
+| T08 | Compra cartão 300 em dezembro, paga janeiro | Categoria paga dezembro +300; caixa janeiro −300; sem dupla saída |
+| T09 | Quatro cartões mesmo grupo | Fatura soma todos; pagar grupo zera só ciclo pago |
+| T10 | Compra posterior ao fechamento | Próxima fatura permanece após pagar anterior |
+| T11 | Fatura 1000, pagar 600 | Alocações totalizam 600; pendência 400; centavos exatos |
+| T12 | Parcelar 100 em 3 | Soma das parcelas = 100; sem erro de arredondamento |
+| T13 | Antecipar duas parcelas com desconto | Fatura destino ajustada; futuras removidas da pendência original; não marcadas pagas |
+| T14 | Transferir 150 de A para B | A −150, B +150, receita/despesa zero |
+| T15 | Falha no segundo movimento de transferência | Rollback integral |
+| T16 | A=100, B=450, C=300 partindo de 300 cada | Transferência 150 e saída 50 reconciliam todas |
+| T17 | Diferenças +50 e −50 em duas contas | Não concluir apenas porque soma líquida é zero |
+| T18 | Pagamento concorrente ou duplo clique | Idempotência; sem duplicidade |
+| T19 | Edição simultânea mesma obrigação | Conflito de versão, sem sobrescrita silenciosa |
+| T20 | Alteração retroativa em conta conciliada | Histórico preservado e conciliação marcada para revisão |
+| T21 | Aplicação/resgate | Sem despesa/receita fictícia; disponível muda corretamente |
+| T22 | Atualizar câmbio atual | Cotação histórica preservada |
+| T23 | Exportar/restaurar XLSX em ambiente autorizado | Valores, vínculos, alocações e saldos equivalentes |
+| T24 | Backup corrompido ou referência cruzada | Rejeitado sem alteração parcial |
+| T25 | Restaurar como membro comum | Negado; exportação continua permitida |
+| T26 | Saldo negativo | Registro permitido, alerta gerado |
+| T27 | Cancelar obrigação não paga | Retirada da previsão, histórico mantido |
+| T28 | Trocar ambiente em conexão lenta | Nenhum flash de dados do ambiente anterior |
+| T29 | Código de dispositivo expirado/reutilizado | Rejeitado; limites de tentativa aplicados |
+| T30 | Orçamento 1200, pago 200, cartão 800 | Comprometido 1000, restante 200; sem duplicidade |
+| T31 | Despesa atrasada de mês anterior | Uma obrigação, visível no atual, sem duplicação na projeção |
+| T32 | Restaurar backup com is_admin ou token inserido | Campo proibido rejeitado; nenhuma elevação |
+
+Testes unitários para regras puras, integração com banco local para constraints/RLS/RPC, E2E mobile/desktop para acesso e fluxos, testes de concorrência e restauração. Usar somente fixtures fictícias. Critério de conclusão: testes aprovados, revisão de segurança, nenhum segredo no build/repo, documentação atualizada e recuperação testada.
+
+## 13. Roadmap e estrutura do projeto
+
+1. Fundação: Expo, TypeScript, Supabase local, migrations, Auth, convites, isolamento, autorização de dispositivo, Master. Gate: T01–T05/T29.
+2. Cadastros e livro central: titulares, contas, moedas, categorias, saldo inicial, transações e transferências.
+3. Planejamento mensal: orçamento, recorrências, contas a pagar/receber, pagamentos parciais e histórico.
+4. Cartões: grupos, nomes, categorias, faturas, parcelas, antecipações e consolidação.
+5. Conciliação e patrimônio: snapshots, justificativas, investimentos e câmbio.
+6. Dashboard, alertas, relatórios, backup XLSX e recuperação.
+7. Hardening e publicação: segurança, testes de isolamento, build, domínio, SMTP, recuperação e revisão.
+8. Futuro: aplicativo nativo, importação de extratos, metas avançadas e proteção criptográfica adicional.
+
+```text
+mette-money/
+  app/                 # rotas Expo Router
+  src/components/      # UI compartilhada
+  src/features/        # módulos de produto
+  src/domain/          # regras puras e dinheiro exato
+  src/services/        # clientes e adaptadores
+  src/schemas/         # validação
+  src/theme/           # design tokens
+  supabase/migrations/ # schema e políticas revisadas
+  supabase/tests/      # RLS e transações
+  supabase/seed.sql    # somente fictício
+  netlify/functions/   # backend protegido
+  tests/               # unitários e E2E
+  docs/                # este MDX, decisões e changelog
+  .env.example         # nomes, nunca valores privados
+  .gitignore
+  netlify.toml
+  package.json
+  README.md
+  AGENTS.md
+```
+
+Deploy: ambientes separados; build Expo Web estático com roteamento compatível; configuração HTTPS e DNS segundo Netlify; URLs de redirecionamento Auth restritas; SMTP próprio com domínio verificado; segredos exclusivamente na plataforma. Verificar quotas e termos dos planos gratuitos de Supabase, Netlify e provedor de e-mail antes do deploy. Não publicar até testes de autorização e recuperação. Licença open-source ainda a escolher. Documentação de referência: https://supabase.com/docs ; https://docs.netlify.com/ ; https://docs.expo.dev/ ; https://mdxjs.com/ ; https://resend.com/docs . Links de referência, não verificação atual de planos.
+
+## 14. Decisões propostas e pontos a validar na implementação
+
+- Competência de cada parcela no mês original previsto, mesmo quando antecipada; compra à vista no mês da compra. A decisão D19 não especificou parcelamento retroativo em detalhe.
+- Proprietário/admin restauram backup; Master sem acesso financeiro automático; entrada direta quando há um único ambiente; rascunho de conciliação não concluído permitido; bloquear sobrepagamento de fatura até fluxo próprio. São propostas conservadoras.
+- Verificação por e-mail em novo dispositivo exige prova de viabilidade técnica da autorização em todas as superfícies; se RLS não conseguir validar a sessão autorizada de modo robusto, usar backend obrigatório. Não implementar simples barreira visual.
+- Design visual, nome de rotas, nomes de tabelas, ferramentas de estado/teste, limites de desafios e política de retenção são propostas; detalhes privados ficam fora do repositório público.
+- Nenhum banco, domínio, repo, e-mail ou infraestrutura foi configurado. Maquetes estáticas não são app funcional. Modelo relacional precisa virar migrations e ser testado; custos não garantidos.
+
+## 15. Instruções para evolução da documentação
+
+Antes de implementar, ler este documento e identificar decisões aplicáveis. Não mudar regra aprovada silenciosamente. Atualizar versão, changelog, requisitos, esquema, protótipos e testes quando alterar comportamento. Separar decisão de negócio de implementação. Se houver conflito entre código e documento, registrar divergência e validar com responsável. Não inventar dados reais nem copiar planilha pessoal para seed. Não colocar credenciais, exemplos reais ou procedimentos privilegiados na documentação pública. Cada PR financeiro deve incluir teste de invariantes e impacto em backup/restauração.
+
+| Versão | Data | Alteração |
+|---|---|---|
+| 1.0.0 | 2026-12-04 | Consolidação de 28 respostas e requisitos adicionais; Master, cartões consolidados, antecipação, MDX e segurança |

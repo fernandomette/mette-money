@@ -1,56 +1,80 @@
-# Welcome to your Expo app 👋
+# Mette Money
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Controle financeiro familiar — simples como uma planilha e consistente como um sistema financeiro.
 
-## Get started
+> **Fase atual: desenvolvimento 100% local.** Sem Supabase remoto, sem Netlify, sem deploy, sem DNS. Somente dados fictícios.
+> Especificação: [docs/METTE_MONEY_PROJECT_SPEC.mdx](docs/METTE_MONEY_PROJECT_SPEC.mdx) · Roadmap: [docs/METTE_MONEY_IMPLEMENTATION_ROADMAP.mdx](docs/METTE_MONEY_IMPLEMENTATION_ROADMAP.mdx) · Plano: [docs/PLANO_DE_EXECUCAO.md](docs/PLANO_DE_EXECUCAO.md)
 
-1. Install dependencies
+## Pré-requisitos
 
-   ```bash
-   npm install
-   ```
+| Ferramenta | Versão usada | Observação |
+|---|---|---|
+| Node.js | 24.x (`.nvmrc`) | npm 11 |
+| Git | 2.44+ | |
+| Docker Desktop | atual | Exige WSL2 no Windows; necessário para o Supabase local |
+| Expo SDK | 58 | Expo Router, rotas em `src/app/` |
+| Supabase CLI | 3.5.0 | Instalado como devDependency (`npx supabase`) |
 
-2. Start the app
+## Instalação
 
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```powershell
+npm ci
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+```powershell
+Copy-Item .env.example .env.local
+```
 
-### Other setup steps
+Abra o Docker Desktop e aguarde "Engine running", depois:
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+```powershell
+npm run db:start
+```
 
-## Learn more
+```powershell
+npm run db:status
+```
 
-To learn more about developing your project with Expo, look at the following resources:
+Copie a URL da API e a *publishable key* exibidas para o `.env.local`. O comando também mostra os endereços do **Studio** e da **caixa de e-mail de testes** — use os endereços informados, não assuma portas fixas.
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+```powershell
+npm run web
+```
 
-## Join the community
+## Scripts
 
-Join our community of developers creating universal apps.
+| Script | O que faz |
+|---|---|
+| `npm run web` | Expo Web em `localhost` |
+| `npm run lint` | ESLint (Expo) |
+| `npm run typecheck` | TypeScript `--noEmit` |
+| `npm test` | Vitest |
+| `npm run db:start` / `db:stop` / `db:status` | Supabase local |
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+## Estrutura
+
+```text
+src/app/            rotas Expo Router
+src/components/     UI compartilhada
+src/features/       módulos de produto
+src/domain/         regras puras e dinheiro exato
+src/services/       clientes e adaptadores
+src/schemas/        validação (zod)
+src/theme/          design tokens
+supabase/           config, migrations, testes de banco, seed fictício
+netlify/functions/  reservado para backend futuro/local
+tests/              testes unitários e E2E
+docs/               especificação, roadmap, plano e changelog
+```
+
+## Regras de segurança
+
+- Nunca commitar `.env.local`, backups, planilhas, dumps ou chaves. Veja `.gitignore`.
+- `EXPO_PUBLIC_*` é público no bundle — nenhuma chave privilegiada ali.
+- Não executar `supabase link`, `db push` ou deploy nesta fase.
+- `npx supabase db reset` é destrutivo: só em banco local com fixtures.
+- **GitHub não é backup do banco.**
+
+## Licença
+
+A definir (ver spec §13). Até lá, todos os direitos reservados.

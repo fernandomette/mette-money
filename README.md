@@ -66,7 +66,7 @@ npm ci
 git config core.hooksPath .githooks
 ```
 
-A partir daí, todo `git commit` executa `scripts/check-secrets.mjs` e é bloqueado se houver `.env`, planilhas, dumps, chaves ou tokens.
+A partir daí, todo `git commit` e todo `git push` executam `scripts/check-secrets.mjs` (o push também roda os testes) e são bloqueados se houver `.env`, planilhas, dumps, chaves ou tokens. Vulnerabilidades: ver [SECURITY.md](SECURITY.md).
 
 ### 3. Criar o arquivo de configuração local
 
@@ -142,6 +142,33 @@ npm run db:stop                 # opcional: desliga o banco local
 Mensagens de commit seguem o padrão `tipo: descrição` (`feat`, `fix`, `docs`, `chore`, `test`, `refactor`).
 
 ## Segurança do repositório
+
+> **Este repositório é público.** Tudo que é enviado com `git push` fica visível para qualquer pessoa, para sempre no histórico.
+
+Proteções automáticas (após `git config core.hooksPath .githooks`):
+
+| Momento | Hook | O que verifica |
+|---|---|---|
+| `git commit` | `.githooks/pre-commit` | Arquivos e padrões de segredos |
+| `git push` | `.githooks/pre-push` | Segredos + testes; cancela o envio se falhar |
+
+### Checklist antes de cada push (diário/semanal)
+
+1. `git status` — há algum arquivo inesperado?
+2. `git diff --cached --stat` — a lista do que vai subir faz sentido?
+3. `git diff --cached` — ler as mudanças; procurar e-mails, nomes, valores, URLs ou dados reais.
+4. Nenhum `.env*` (exceto `.env.example`), planilha, backup, dump, print de tela com dados reais.
+5. Seeds e testes usam apenas dados fictícios (`usuario@exemplo.com`, valores inventados).
+6. `npm run check:secrets` e `npm test` passam (os hooks fazem isso automaticamente).
+7. Nenhum comentário com senha, IP, endereço interno ou procedimento privilegiado (ex.: como promover Master).
+
+### Revisão mensal
+
+- `npm audit` — vulnerabilidades em dependências.
+- Aba *Security* do GitHub — alertas de Dependabot e secret scanning.
+- Conferir quem tem acesso ao repositório (*Settings → Collaborators*).
+
+### Regras
 
 - Vai para o Git: código, migrations, testes, documentação e seed **fictício**.
 - **Nunca** vai para o Git: `.env.local`, chaves, tokens, senhas, backups, planilhas `.xlsx`, dumps de banco, dados financeiros reais. Ver `.gitignore`.

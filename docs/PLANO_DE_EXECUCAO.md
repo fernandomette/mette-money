@@ -99,9 +99,9 @@
 winget install --id GitHub.cli
 ```
 
-### 2.2 Conta GitHub e repositório privado
+### 2.2 Conta GitHub e repositório público
 
-Siga o **guia 6.1** (passo a passo completo): criar conta, ativar 2FA, criar repositório **privado** vazio `mette-money` e autenticar o Git no Windows.
+Siga o **guia 6.1** (passo a passo completo): criar conta, ativar 2FA, criar repositório **público** vazio `mette-money` (decisão de 08/12/2026: projeto aberto, com verificação de segredos em todo commit e push) e autenticar o Git no Windows.
 
 ### 2.3 Bootstrap do projeto (eu executo, com sua aprovação)
 
@@ -230,18 +230,18 @@ Somente após a etapa 09 aprovada **e** sua autorização expressa. Ordem sugeri
 1. Settings → **Code security** (ou *Code security and analysis*).
 2. Ative **Push protection for yourself** (bloqueia push com tokens/chaves detectados).
 
-**Criar o repositório privado vazio**
+**Criar o repositório vazio** (decisão: público)
 1. Clique no **+** (canto superior direito) → **New repository**.
 2. Owner: sua conta. Repository name: `mette-money`.
 3. Description (opcional): `Controle financeiro familiar — desenvolvimento local`.
-4. Marque **Private**.
+4. Visibilidade: **Public** (decisão do projeto). Tudo que subir ficará visível; ver checklist no README.
 5. **NÃO** marque "Add a README", ".gitignore" nem "license" (o repositório deve nascer vazio).
 6. Clique **Create repository**.
 7. Copie a URL HTTPS exibida, no formato `https://github.com/<seu-usuario>/mette-money.git`. É essa URL que usaremos no `git remote add origin`.
 
 **Configurações do repositório** (Settings do repositório)
 1. *General → Features*: pode desmarcar Wikis/Projects se não for usar.
-2. *Code security*: ative **Secret scanning** e **Push protection** se aparecerem disponíveis para o repositório privado.
+2. *Code security*: ative **Secret scanning** e **Push protection** se aparecerem disponíveis (gratuitos em repositórios públicos). Ative também *Private vulnerability reporting* e *Dependabot alerts*.
 3. *Branches* → **Add branch ruleset** (opcional, recomendado depois do 1º push): proteger `main` contra *force push* e exclusão.
 4. **Não** conecte Netlify, Vercel ou qualquer app de deploy nesta fase.
 
@@ -324,7 +324,7 @@ Domínios `.com.br` são gerenciados pelo **Registro.br** (ou por outro DNS que 
 | Pré-req: Node LTS | Concluído (Node 24.22.3, npm 11.19.1) | `node --version` | — |
 | Pré-req: GitHub CLI | Concluído (gh 2.106.1, sem login) | `gh --version` | — |
 | Pré-req: WSL2 + Docker | Em andamento (Docker instalado; WSL2 pendente) | `docker version` com Server | — |
-| Pré-req: GitHub + 2FA + repo privado | Pendente | URL do repo | — |
+| Pré-req: GitHub + 2FA + repo público | Concluído (fernandomette/mette-money, gh logado) | URL do repo | — |
 | 00 | Em andamento: projeto criado, Expo Web OK, verificador de segredos ativo; falta Supabase local e push | Setup reproduzível + push | `75de440` (local) |
 | 01 | Não iniciada | Navegação e testes base | `local-01` |
 | 02 | Não iniciada | Gate de segurança | `local-02` |
@@ -338,5 +338,5 @@ Domínios `.com.br` são gerenciados pelo **Registro.br** (ou por outro DNS que 
 
 ### Próximo passo imediato
 1. Você: atualizar Node (2.1-A), instalar WSL2 (2.1-B) e Docker Desktop (2.1-C).
-2. Você: criar conta GitHub, 2FA e repositório privado `mette-money` (guia 6.1).
+2. Você: criar conta GitHub, 2FA e repositório público `mette-money` (guia 6.1).
 3. Me avisar com a URL do repositório e a pasta escolhida → eu executo a Etapa 00.

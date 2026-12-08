@@ -38,6 +38,7 @@
 | 08 | Backup XLSX e restauração | — | T23–T25, T32 | `local-08` |
 | 09 | Homologação local | — | T01–T32 todos verdes, sem segredos | `v0.1.0-local` |
 | 10 | Publicação futura | Supabase Cloud, Netlify, Registro.br/DNS, Resend (SMTP) | **Somente com sua autorização expressa** | — |
+| 11 | Inteligência artificial (LLM, RAG, MCP) | Provedor de LLM (proposta: Anthropic) | TIA01–TIA10 + T01–T05 nas superfícies de IA | — |
 
 **Regra de ouro:** uma etapa por vez → testes → documentação/CHANGELOG → commit → push → só então a próxima. Decisões D01–D32 não mudam por conveniência técnica.
 
@@ -195,6 +196,21 @@ Somente após a etapa 09 aprovada **e** sua autorização expressa. Ordem sugeri
 6. Restringir URLs de redirecionamento do Auth, HTTPS, teste de recuperação, política de privacidade.
 7. (Futuro, app nativo) **Expo/EAS**, Apple Developer e Google Play → guia 6.7.
 
+### 5.1 Etapa 11 — Inteligência artificial (NÃO executar agora)
+
+Somente após a etapa 10 e sua autorização expressa. Especificação na seção 16 da spec; ordem interna na seção 15.1 do roadmap.
+
+| Capacidade | Exemplo | Tecnologia |
+|---|---|---|
+| A3 Sugestão de categoria | "Drogasil" → Farmácia | LLM + histórico do ambiente |
+| A1 Lançamento em linguagem natural | "Paguei R$ 180 de luz pelo Itaú" → rascunho para confirmar | LLM com uso de ferramentas (tool use) |
+| A5 Perguntas sobre as finanças | "Quanto gastei com mercado no trimestre?" | Consultas SQL + RAG com pgvector |
+| A2 Comprovantes e faturas | Foto/PDF → rascunho de lançamentos | LLM multimodal ou OCR |
+| A4 Assistente de conciliação | Explica a diferença de R$ 50 no Banco A | LLM + ferramentas de consulta |
+| A6 Servidor MCP | Usar o Mette Money a partir de um assistente de IA | Model Context Protocol + OAuth |
+
+Regra central: **a IA só cria rascunhos**; nada altera saldo sem a sua confirmação. Conta de terceiro necessária: provedor de LLM → guia 6.8.
+
 ---
 
 ## 6. Guias passo a passo das contas de terceiros
@@ -315,6 +331,19 @@ Domínios `.com.br` são gerenciados pelo **Registro.br** (ou por outro DNS que 
 - **Apple Developer Program**: requer Apple ID com 2FA e anuidade (USD 99) — inscrição feita por você.
 - **Google Play Console**: taxa única (USD 25) — cadastro e verificação de identidade feitos por você.
 
+### 6.8 Provedor de LLM (Anthropic / Claude API) — Etapa 11 (futuro)
+
+> Só na etapa 11. A API é paga por uso; o passo de limites de gasto é obrigatório.
+
+1. Acesse **https://console.anthropic.com** → *Sign up* → e-mail ou conta Google → confirme o e-mail.
+2. Crie uma **Organization** (ex.: `Mette`) e, se oferecido, um **Workspace** separado para o projeto (ex.: `mette-money-dev`).
+3. Antes de qualquer chave: **Settings → Limits/Billing** → defina um **limite mensal de gasto** baixo (ex.: USD 10) e alertas por e-mail. Adicionar crédito/cartão é feito por você.
+4. Leia os termos de uso de dados (retenção e não uso para treinamento) e registre a conclusão na spec (IA04).
+5. **API Keys → Create Key** → nome `mette-money-dev-backend`, restrita ao workspace do projeto. A chave aparece **uma única vez**: guarde no gerenciador de senhas.
+6. Desenvolvimento local: coloque a chave apenas em `.env.local` como `ANTHROPIC_API_KEY` (sem prefixo `EXPO_PUBLIC_`). Produção: variável **secreta** da Netlify com escopo *Functions*.
+7. Ative 2FA na conta do console.
+8. Se a chave vazar: revogue em *API Keys* imediatamente e crie outra. O verificador de segredos do repositório deve bloquear chaves no commit/push.
+
 ---
 
 ## 7. Controle de execução
@@ -322,7 +351,7 @@ Domínios `.com.br` são gerenciados pelo **Registro.br** (ou por outro DNS que 
 | Etapa | Status | Evidência | Commit/Tag |
 |---|---|---|---|
 | Pré-req: Node LTS | Concluído (Node 24.22.3, npm 11.19.1) | `node --version` | — |
-| Pré-req: GitHub CLI | Concluído (gh 2.106.1, sem login) | `gh --version` | — |
+| Pré-req: GitHub CLI | Concluído (gh 2.106.1, logado como fernandomette) | `gh --version` | — |
 | Pré-req: WSL2 + Docker | Em andamento (Docker instalado; WSL2 pendente) | `docker version` com Server | — |
 | Pré-req: GitHub + 2FA + repo público | Concluído (fernandomette/mette-money, gh logado) | URL do repo | — |
 | 00 | Em andamento: projeto criado, Expo Web OK, verificador de segredos ativo; falta Supabase local e push | Setup reproduzível + push | `75de440` (local) |

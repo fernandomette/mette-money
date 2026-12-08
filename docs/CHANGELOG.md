@@ -21,4 +21,11 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 - Hook `.githooks/pre-commit` executa o verificador antes de cada commit (`git config core.hooksPath .githooks`).
 - `.gitattributes`: finais de linha LF padronizados entre sistemas.
 - Repositório definido como **público**: hook `.githooks/pre-push` (segredos + testes), `SECURITY.md` e checklist de publicação no README.
+- Primeiro push para `github.com/fernandomette/mette-money` (público).
+
+### Documentação — IA como fase futura (08/12/2026)
+
+- Spec 1.1.0: seção 16 com capacidades A1–A6 (linguagem natural, comprovantes, sugestões, perguntas com RAG/pgvector, conciliação assistida, servidor MCP), regras propostas IA01–IA12 e testes TIA01–TIA10. D01–D32 inalteradas.
+- Roadmap 1.1.0: etapa 11 (IA) após a publicação, com ordem interna e gate.
+- Plano: etapa 11 e guia 6.8 (conta do provedor de LLM, com limite de gasto).
 - Pendência conhecida: `npm run typecheck` falha em `src/components/app-tabs.web.tsx` (componente do template, substituído na etapa 01).

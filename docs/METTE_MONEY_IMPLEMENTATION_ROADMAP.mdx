@@ -1,13 +1,13 @@
 ---
 title: Mette Money — Guia de implementação local
-version: '1.0.0'
-updated: '2026-12-04'
+version: '1.1.0'
+updated: '2026-12-08'
 status: Planejamento de desenvolvimento
 ---
 
 # Mette Money — Ordem recomendada de implementação
 
-> Guia operacional complementar a `METTE_MONEY_PROJECT_SPEC.mdx`, versão 1.0.0. A especificação define o produto; este arquivo define como construí-lo, em qual ordem e quando considerar cada etapa concluída.
+> Guia operacional complementar a `METTE_MONEY_PROJECT_SPEC.mdx`, versão 1.1.0. A especificação define o produto; este arquivo define como construí-lo, em qual ordem e quando considerar cada etapa concluída.
 
 export const Stage = ({number,title,children}) => <div style={{border:'1px solid #ccdcd5',borderRadius:12,padding:16,margin:'12px 0',borderLeft:'5px solid #14634d'}}><strong style={{color:'#14634d'}}>ETAPA {number}</strong><h3 style={{margin:'8px 0'}}>{title}</h3>{children}</div>;
 
@@ -43,6 +43,7 @@ flowchart TD
 | 08 | Backup XLSX e recuperação | 07 | local-08 |
 | 09 | Revisão integrada e versão local | 08 | v0.1.0-local |
 | 10 | Publicação futura | Autorização expressa | Fora do escopo atual |
+| 11 | Inteligência artificial (LLM, RAG, MCP) | 10 + autorização expressa | Fora do escopo atual |
 
 ## 2. Etapa 00 — Preparar o computador e o GitHub
 
@@ -379,6 +380,26 @@ Para cada etapa seguinte, substituir somente o número e objetivo, informar o co
 ## 15. Publicação futura — não executar agora
 
 Quando houver autorização: separar ambientes dev/test/prod, verificar limites e termos dos provedores, criar Supabase remoto, configurar SMTP, HTTPS, Netlify e domínio, revisar políticas de privacidade e licença, validar migração e recuperação. Nenhum dado local deve ser enviado automaticamente. A escolha final da arquitetura híbrida depende do gate de autorização de dispositivos da etapa 02.
+
+## 15.1 Etapa 11 — Inteligência artificial (fase futura, não executar agora)
+
+<Stage number="11" title="IA como assistente, nunca como dono das regras">Resultado: lançamentos, consultas e sugestões por IA que geram apenas rascunhos confirmados pelo usuário, conforme seção 16 da especificação.</Stage>
+
+**Pré-condições:** etapa 09 aprovada, V1 estável, decisão sobre provedor de IA, revisão de LGPD/privacidade e autorização expressa. Uso de API externa de IA envia dados para fora da máquina; por isso não faz parte das etapas locais 00–09. Para desenvolvimento, usar somente fixtures fictícias também nas chamadas ao modelo.
+
+### Ordem interna
+
+1. **Fundação:** chave do provedor apenas em segredo do backend; adaptador de LLM em `src/services`; consentimento por ambiente e por usuário (IA01–IA03); tabela `ai_drafts` com RLS; logs de metadados e limites de uso (IA09, IA10).
+2. **A3 — Sugestão de categoria:** baseada no histórico do ambiente; aceitar/corrigir. Menor risco, valida a arquitetura.
+3. **A1 — Lançamento em linguagem natural:** ferramentas `propose_*` que reutilizam RPCs e schemas; rascunho → revisão → confirmação; perguntas em caso de ambiguidade.
+4. **A5 — Perguntas sobre as finanças:** ferramentas de consulta determinísticas (SQL) para números; `pgvector` + RAG apenas para localizar contexto textual; respostas citam período e base.
+5. **A2 — Comprovantes e faturas:** upload com RLS, limites de tipo/tamanho, extração para rascunho, deduplicação contra compras existentes, política de retenção.
+6. **A4 — Assistente de conciliação:** explicações e propostas de vínculo; nunca finaliza nem confirma transferência.
+7. **A6 — Servidor MCP:** OAuth com Supabase Auth, sessão/dispositivo aprovados, escopos `read`/`draft`, seleção de ambiente, revogação na tela de segurança, limites e auditoria.
+
+**Gate:** TIA01–TIA10 da especificação, além da reexecução de T01–T05 com as superfícies de IA e MCP. Teste obrigatório de prompt injection (TIA03) e de isolamento entre ambientes via MCP (TIA04). Commits sugeridos por capacidade, por exemplo `feat(ai): add natural language drafts`.
+
+**Contas de terceiros nesta etapa:** provedor de LLM (proposta: Anthropic/Claude API) e, se necessário, serviço de OCR. Criar conta, chave e limites de gasto somente nesta etapa, com passo a passo documentado no plano de execução.
 
 ## 16. Referências e limites deste guia
 

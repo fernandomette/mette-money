@@ -28,6 +28,8 @@ const secretPatterns = [
   { re: /\bre_[A-Za-z0-9]{8,}_[A-Za-z0-9]{16,}/, why: 'chave da API Resend' },
   { re: /\b(sk|rk)_(live|test)_[A-Za-z0-9]{16,}/, why: 'chave secreta de pagamento' },
   { re: /\bnfp_[A-Za-z0-9]{30,}/, why: 'token da Netlify' },
+  { re: /\bsk-ant-[A-Za-z0-9_-]{20,}/, why: 'chave da API Anthropic (Claude)' },
+  { re: /\bsk-(proj-)?[A-Za-z0-9_-]{32,}/, why: 'chave de API de LLM (formato sk-)' },
   { re: /postgres(ql)?:\/\/[^:\s/]+:[^@\s]{3,}@(?!127\.0\.0\.1|localhost)/i, why: 'string de conexão com senha para banco remoto' },
 ];
 

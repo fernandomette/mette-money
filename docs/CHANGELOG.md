@@ -13,3 +13,11 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 - Scripts `typecheck`, `test`, `web`, `db:start`, `db:stop`, `db:status`.
 - Node fixado em 24 (`.nvmrc` e `engines`).
 - Removido o `LICENSE` do template (copyright da Expo); licença do projeto ainda a definir (spec §13).
+
+### Preparação para o GitHub (08/12/2026)
+
+- README com instalação para Windows, Linux e macOS, rotina diária de commit/push e regras de segurança.
+- `scripts/check-secrets.mjs` (`npm run check:secrets`): bloqueia `.env`, planilhas, dumps, chaves e padrões de tokens.
+- Hook `.githooks/pre-commit` executa o verificador antes de cada commit (`git config core.hooksPath .githooks`).
+- `.gitattributes`: finais de linha LF padronizados entre sistemas.
+- Pendência conhecida: `npm run typecheck` falha em `src/components/app-tabs.web.tsx` (componente do template, substituído na etapa 01).

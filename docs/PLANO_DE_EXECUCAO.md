@@ -246,13 +246,7 @@ Somente após a etapa 09 aprovada **e** sua autorização expressa. Ordem sugeri
 4. **Não** conecte Netlify, Vercel ou qualquer app de deploy nesta fase.
 
 **Autenticar o Git no Windows** (sem colocar token na URL)
-1. Configure seu nome e e-mail de commit (use o e-mail *noreply* do GitHub para não expor o pessoal: Settings → Emails → marque "Keep my email addresses private" e copie o endereço `...@users.noreply.github.com`):
-   ```powershell
-   git config --global user.name "Seu Nome"
-   ```
-   ```powershell
-   git config --global user.email "ID+usuario@users.noreply.github.com"
-   ```
+1. Nome e e-mail de commit: já configurados no Git deste computador (decisão: manter o e-mail pessoal). Esse e-mail aparece publicamente nos commits. No GitHub, em Settings → Emails, **não** ative "Block command line pushes that expose my email", senão o push será recusado.
 2. O Git para Windows já inclui o **Git Credential Manager**. No primeiro `git push`, abrirá uma janela do navegador → *Sign in with your browser* → faça login no GitHub → *Authorize git-ecosystem*. Pronto: a credencial fica guardada no Windows.
 3. Alternativa com GitHub CLI: rode `gh auth login` → *GitHub.com* → *HTTPS* → *Yes* (autenticar Git) → *Login with a web browser* → copie o código exibido e cole na página que abrir.
 
@@ -327,10 +321,11 @@ Domínios `.com.br` são gerenciados pelo **Registro.br** (ou por outro DNS que 
 
 | Etapa | Status | Evidência | Commit/Tag |
 |---|---|---|---|
-| Pré-req: Node LTS | Pendente (Node 18 instalado) | `node --version` | — |
-| Pré-req: WSL2 + Docker | Pendente | `docker version` | — |
+| Pré-req: Node LTS | Concluído (Node 24.22.3, npm 11.19.1) | `node --version` | — |
+| Pré-req: GitHub CLI | Concluído (gh 2.106.1, sem login) | `gh --version` | — |
+| Pré-req: WSL2 + Docker | Em andamento (Docker instalado; WSL2 pendente) | `docker version` com Server | — |
 | Pré-req: GitHub + 2FA + repo privado | Pendente | URL do repo | — |
-| 00 | Não iniciada | Setup reproduzível + push | `local-00` |
+| 00 | Em andamento: projeto criado, Expo Web OK, verificador de segredos ativo; falta Supabase local e push | Setup reproduzível + push | `75de440` (local) |
 | 01 | Não iniciada | Navegação e testes base | `local-01` |
 | 02 | Não iniciada | Gate de segurança | `local-02` |
 | 03 | Não iniciada | Livro consistente | `local-03` |

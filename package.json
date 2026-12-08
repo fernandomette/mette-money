@@ -49,7 +49,8 @@
     "db:start": "supabase start",
     "db:stop": "supabase stop",
     "db:status": "supabase status",
-    "web": "expo start --web --localhost"
+    "web": "expo start --web --localhost",
+    "check:secrets": "node scripts/check-secrets.mjs"
   },
   "private": true,
   "engines": {

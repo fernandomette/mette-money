@@ -7,39 +7,103 @@ Controle financeiro familiar — simples como uma planilha e consistente como um
 
 ## Pré-requisitos
 
-| Ferramenta | Versão usada | Observação |
+| Ferramenta | Versão | Observação |
 |---|---|---|
-| Node.js | 24.x (`.nvmrc`) | npm 11 |
-| Git | 2.44+ | |
-| Docker Desktop | atual | Exige WSL2 no Windows; necessário para o Supabase local |
-| Expo SDK | 58 | Expo Router, rotas em `src/app/` |
-| Supabase CLI | 3.5.0 | Instalado como devDependency (`npx supabase`) |
+| Node.js | 24.x (ver `.nvmrc`) | Inclui o npm 11 |
+| Git | 2.40+ | |
+| Docker | Docker Desktop (Windows/macOS) ou Docker Engine (Linux) | Necessário para o Supabase local |
+| WSL2 | somente Windows | Usado pelo Docker Desktop |
 
-## Instalação
+Expo SDK 58 e Supabase CLI 3.5 são instalados pelo próprio projeto (`npm ci`); não é preciso instalá-los globalmente.
 
-```powershell
+### Windows
+
+1. Node.js 24 LTS: instalador em <https://nodejs.org> ou `winget install OpenJS.NodeJS.24`.
+2. Git: <https://git-scm.com/download/win> ou `winget install Git.Git`.
+3. WSL2 (PowerShell **como administrador**), depois reiniciar:
+   ```powershell
+   wsl --install
+   ```
+4. Docker Desktop: <https://www.docker.com/products/docker-desktop/> (manter "Use WSL 2").
+
+### Linux (Ubuntu/Debian)
+
+1. Node.js 24 via [nvm](https://github.com/nvm-sh/nvm):
+   ```bash
+   curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash
+   nvm install 24
+   ```
+2. Git:
+   ```bash
+   sudo apt update && sudo apt install -y git
+   ```
+3. Docker Engine: seguir <https://docs.docker.com/engine/install/> e permitir uso sem `sudo`:
+   ```bash
+   sudo usermod -aG docker $USER   # depois, sair e entrar de novo na sessão
+   ```
+
+### macOS
+
+Node 24 via nvm (mesmos comandos do Linux) ou <https://nodejs.org>; Git via `xcode-select --install`; Docker Desktop para Mac.
+
+## Instalação do projeto
+
+Os comandos são os mesmos nos três sistemas; muda apenas a forma de copiar arquivos.
+
+### 1. Baixar o código e as dependências
+
+```bash
+git clone <URL_DO_REPOSITORIO> mette-money
+cd mette-money
 npm ci
 ```
+
+`npm ci` instala exatamente as versões registradas em `package-lock.json`.
+
+### 2. Ativar a proteção contra envio de segredos (uma vez por clone)
+
+```bash
+git config core.hooksPath .githooks
+```
+
+A partir daí, todo `git commit` executa `scripts/check-secrets.mjs` e é bloqueado se houver `.env`, planilhas, dumps, chaves ou tokens.
+
+### 3. Criar o arquivo de configuração local
+
+**Windows (PowerShell):**
 
 ```powershell
 Copy-Item .env.example .env.local
 ```
 
-Abra o Docker Desktop e aguarde "Engine running", depois:
+**Linux / macOS (bash/zsh):**
 
-```powershell
-npm run db:start
+```bash
+cp .env.example .env.local
 ```
 
-```powershell
+O `.env.local` é ignorado pelo Git e nunca deve ser enviado.
+
+### 4. Iniciar o Supabase local
+
+Abra o Docker (Windows/macOS: Docker Desktop até mostrar **Engine running**; Linux: `sudo systemctl start docker` se não estiver ativo) e rode:
+
+```bash
+npm run db:start
 npm run db:status
 ```
 
-Copie a URL da API e a *publishable key* exibidas para o `.env.local`. O comando também mostra os endereços do **Studio** e da **caixa de e-mail de testes** — use os endereços informados, não assuma portas fixas.
+O primeiro `db:start` baixa as imagens Docker (alguns minutos). O `db:status` mostra os endereços da **API**, do **Studio** e da **caixa de e-mail de testes**, além das chaves locais. Use os endereços exibidos — não assuma portas fixas.
 
-```powershell
+Copie a URL da API e a *publishable key* para o `.env.local`. **Nunca** coloque a *secret key* em variáveis `EXPO_PUBLIC_*`.
+
+### 5. Iniciar o app
+
+```bash
 npm run web
 ```
+
+Abra o endereço exibido (normalmente `http://localhost:8081`).
 
 ## Scripts
 
@@ -47,14 +111,50 @@ npm run web
 |---|---|
 | `npm run web` | Expo Web em `localhost` |
 | `npm run lint` | ESLint (Expo) |
-| `npm run typecheck` | TypeScript `--noEmit` |
-| `npm test` | Vitest |
+| `npm run typecheck` | Checagem de tipos TypeScript |
+| `npm test` | Testes (Vitest) |
+| `npm run check:secrets` | Procura arquivos/segredos proibidos antes de commitar |
 | `npm run db:start` / `db:stop` / `db:status` | Supabase local |
+
+## Rotina diária
+
+Início do dia:
+
+```bash
+git pull
+npm ci              # só se package-lock.json mudou
+npm run db:start
+npm run web
+```
+
+Fim do dia — salvar no GitHub:
+
+```bash
+git status                      # o que mudou?
+npm run check:secrets           # nada sigiloso?
+git add -A
+git diff --cached --stat        # revisar a lista do que vai subir
+git commit -m "feat: descreva o que foi feito"
+git push
+npm run db:stop                 # opcional: desliga o banco local
+```
+
+Mensagens de commit seguem o padrão `tipo: descrição` (`feat`, `fix`, `docs`, `chore`, `test`, `refactor`).
+
+## Segurança do repositório
+
+- Vai para o Git: código, migrations, testes, documentação e seed **fictício**.
+- **Nunca** vai para o Git: `.env.local`, chaves, tokens, senhas, backups, planilhas `.xlsx`, dumps de banco, dados financeiros reais. Ver `.gitignore`.
+- `EXPO_PUBLIC_*` é público no bundle do navegador — nenhuma chave privilegiada ali.
+- Se um segredo for enviado por engano: **revogue/troque a chave imediatamente**. Apagar o arquivo em um commit novo não remove do histórico.
+- Não executar `supabase link`, `db push` ou deploy nesta fase.
+- `npx supabase db reset` apaga o banco local: use apenas com dados fictícios.
+- **GitHub não é backup do banco de dados.**
 
 ## Estrutura
 
 ```text
-src/app/            rotas Expo Router
+src/app/            rotas (telas) Expo Router
 src/components/     UI compartilhada
 src/features/       módulos de produto
 src/domain/         regras puras e dinheiro exato
@@ -63,17 +163,11 @@ src/schemas/        validação (zod)
 src/theme/          design tokens
 supabase/           config, migrations, testes de banco, seed fictício
 netlify/functions/  reservado para backend futuro/local
+scripts/            utilitários (verificador de segredos)
+.githooks/          hooks do Git (pre-commit)
 tests/              testes unitários e E2E
 docs/               especificação, roadmap, plano e changelog
 ```
-
-## Regras de segurança
-
-- Nunca commitar `.env.local`, backups, planilhas, dumps ou chaves. Veja `.gitignore`.
-- `EXPO_PUBLIC_*` é público no bundle — nenhuma chave privilegiada ali.
-- Não executar `supabase link`, `db push` ou deploy nesta fase.
-- `npx supabase db reset` é destrutivo: só em banco local com fixtures.
-- **GitHub não é backup do banco.**
 
 ## Licença
 

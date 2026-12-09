@@ -23,6 +23,13 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 - Repositório definido como **público**: hook `.githooks/pre-push` (segredos + testes), `SECURITY.md` e checklist de publicação no README.
 - Primeiro push para `github.com/fernandomette/mette-money` (público).
 
+### Supabase local (08/12/2026)
+
+- WSL2 e Docker Desktop instalados; `npx supabase start` executado com sucesso (12 imagens, PostgreSQL 17).
+- `.env.local` criado com URL da API e publishable key locais (ignorado pelo Git).
+- `analytics` desativado em `supabase/config.jsonc`: o coletor `vector` reiniciava em loop no Windows.
+- Pendente: publicar portas Docker somente em `127.0.0.1` (`"ip": "127.0.0.1"` em Docker Engine) e reiniciar o Supabase; depois, tag `local-00`.
+
 ### Documentação — IA como fase futura (08/12/2026)
 
 - Spec 1.1.0: seção 16 com capacidades A1–A6 (linguagem natural, comprovantes, sugestões, perguntas com RAG/pgvector, conciliação assistida, servidor MCP), regras propostas IA01–IA12 e testes TIA01–TIA10. D01–D32 inalteradas.

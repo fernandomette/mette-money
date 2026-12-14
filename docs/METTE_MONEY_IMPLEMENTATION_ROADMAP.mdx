@@ -106,7 +106,7 @@ mette-money/
   .gitignore
 ```
 
-Criar `.env.local` ignorado pelo Git. `.env.example` contém somente nomes e exemplos inofensivos. Variáveis `EXPO_PUBLIC_` são públicas no bundle; nunca colocar chaves privilegiadas nelas. Credenciais administrativas exclusivamente no processo backend, se necessário. O frontend deve apontar apenas para o Supabase local nesta fase.
+Criar um único `.env` ignorado pelo Git em cada repositório, organizado por seções. `.env.example` contém somente nomes e exemplos inofensivos. Variáveis `EXPO_PUBLIC_` são públicas no bundle; nunca colocar chaves privilegiadas nelas. Credenciais administrativas exclusivamente no processo backend, se necessário. O frontend deve apontar apenas para o Supabase local nesta fase.
 
 Exemplo de exclusões adicionais ao `.gitignore` do template:
 

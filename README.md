@@ -95,6 +95,14 @@ npm run db:status
 
 O primeiro `db:start` baixa as imagens Docker (alguns minutos). O `db:status` mostra os endereços da **API**, do **Studio** e da **caixa de e-mail de testes**, além das chaves locais. Use os endereços exibidos — não assuma portas fixas.
 
+> **Windows — portas na rede:** o Docker Desktop publica as portas do Supabase em todas as interfaces (`0.0.0.0`), e o ajuste `"ip"` do Docker Engine não muda isso. Mantenha o Firewall do Windows ativo e, como reforço, crie uma regra de bloqueio (PowerShell **como administrador**; o tráfego do próprio PC continua funcionando):
+>
+> ```powershell
+> New-NetFirewallRule -DisplayName "Mette Money - bloquear Supabase local na rede" -Direction Inbound -Protocol TCP -LocalPort 54320-54329 -Action Block -Profile Any
+> ```
+>
+> Linux: o Docker Engine respeita `"ip": "127.0.0.1"` em `/etc/docker/daemon.json`.
+
 Copie a URL da API e a *publishable key* para o `.env.local`. **Nunca** coloque a *secret key* em variáveis `EXPO_PUBLIC_*`.
 
 ### 5. Iniciar o app

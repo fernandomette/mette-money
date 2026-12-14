@@ -352,9 +352,9 @@ Domínios `.com.br` são gerenciados pelo **Registro.br** (ou por outro DNS que 
 |---|---|---|---|
 | Pré-req: Node LTS | Concluído (Node 24.22.3, npm 11.19.1) | `node --version` | — |
 | Pré-req: GitHub CLI | Concluído (gh 2.106.1, logado como fernandomette) | `gh --version` | — |
-| Pré-req: WSL2 + Docker | Em andamento (Docker instalado; WSL2 pendente) | `docker version` com Server | — |
+| Pré-req: WSL2 + Docker | Concluído (WSL 3.0.5, Docker 29.10.1) | `docker version` com Server | — |
 | Pré-req: GitHub + 2FA + repo público | Concluído (fernandomette/mette-money, gh logado) | URL do repo | — |
-| 00 | Em andamento: projeto criado, Expo Web OK, verificador de segredos ativo; falta Supabase local e push | Setup reproduzível + push | `75de440` (local) |
+| 00 | **Concluída** (14/12/2026): Expo Web, Supabase local, GitHub público, verificador de segredos | Setup reproduzível + push | `local-00` |
 | 01 | Não iniciada | Navegação e testes base | `local-01` |
 | 02 | Não iniciada | Gate de segurança | `local-02` |
 | 03 | Não iniciada | Livro consistente | `local-03` |

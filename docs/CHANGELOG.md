@@ -28,7 +28,12 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 - WSL2 e Docker Desktop instalados; `npx supabase start` executado com sucesso (12 imagens, PostgreSQL 17).
 - `.env.local` criado com URL da API e publishable key locais (ignorado pelo Git).
 - `analytics` desativado em `supabase/config.jsonc`: o coletor `vector` reiniciava em loop no Windows.
-- Pendente: publicar portas Docker somente em `127.0.0.1` (`"ip": "127.0.0.1"` em Docker Engine) e reiniciar o Supabase; depois, tag `local-00`.
+
+### Fechamento da Etapa 00 (14/12/2026) — tag `local-00`
+
+- Supabase reiniciado sem analytics/vector: 10 contêineres saudáveis.
+- Portas: o Docker Desktop para Windows **ignora** `"ip": "127.0.0.1"` do `daemon.json` (testado com contêiner de prova); o Supabase CLI não oferece bind explícito. Proteção efetiva verificada: Firewall do Windows ativo (perfil Público, entrada bloqueada por padrão) e nenhuma regra liberando Docker/portas 5432x. Recomendada regra explícita de bloqueio (README).
+- Critérios de saída verificados: Expo Web (HTTP 200), Studio, Mailpit e Auth respondendo; sem vínculo com Supabase remoto ou Netlify; `check:secrets` e testes OK.
 
 ### Documentação — IA como fase futura (08/12/2026)
 

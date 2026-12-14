@@ -4,6 +4,16 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
 ## [Não lançado]
 
+### Separação em dois repositórios e branch homolog (14/12/2026)
+
+- Repositório renomeado de `mette-money` para `mette-money-app` (frontend e documentação). Banco, RLS, RPCs e backend movidos para o novo `mette-money-api`.
+- Removidos deste repositório: `supabase/`, `netlify/functions/`, scripts `db:*` e o Supabase CLI. A API local passa a ser iniciada na pasta do `mette-money-api`.
+- Branch permanente `homolog` criada a partir da `main` e protegida pelo ruleset "Proteger homolog". Fluxo: trabalho normal por PR para a `homolog`; urgente por PR para a `main` com sincronização; releases `homolog -> main`.
+- Spec e roadmap 1.2.0: repositórios, regra de compatibilidade da API e validação das respostas com Zod (sem tipos gerados do banco no frontend).
+- README, AGENTS.md, template de PR, `.env.example` e plano de execução atualizados.
+- Segurança nos dois repositórios: secret scanning, push protection, alertas e correções do Dependabot e canal privado de vulnerabilidades.
+- Alertas do Dependabot #1 e #2 (`minimatch`, dependência transitiva de `@expo/fingerprint`) dispensados como risco tolerável: ferramenta de build, sem entrada de usuário; reavaliar a cada atualização do Expo SDK.
+
 ### Etapa 00 — Fundação do ambiente local (07/12/2026)
 
 - Projeto criado com `create-expo-app` (template default, Expo SDK 58, Expo Router em `src/app`).

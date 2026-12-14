@@ -171,16 +171,19 @@ T01–T32, build `npx expo export --platform web` servido localmente, revisão d
 
 ## 4. Rotina diária (a partir da etapa 01)
 
+O projeto tem dois repositórios, lado a lado em `C:\dev`: `mette-money-app` (frontend e documentação) e `mette-money-api` (banco, RLS, RPCs e backend).
+
 1. Abrir o Docker Desktop e esperar "Engine running".
-2. No terminal, na pasta do projeto:
+2. Terminal 1, na pasta `C:\dev\mette-money-api`:
    ```powershell
-   npx supabase start
+   git switch homolog; git pull; npm run db:start
    ```
+3. Terminal 2, na pasta `C:\dev\mette-money-app`:
    ```powershell
-   npx expo start --web --localhost
+   git switch homolog; git pull; npm run web
    ```
-3. Em outro terminal: `npm run lint`, `npm run typecheck`, `npm test`, `npx supabase test db`.
-4. Ao terminar: commit revisado + push. Opcional: `npx supabase stop`.
+4. Antes de abrir PR: no app `npm run lint`, `npm run typecheck`, `npm test`; na API `npm test` e `npm run db:test`.
+5. Ao terminar: branch da tarefa + PR para a `homolog` (urgente: PR para a `main`). Opcional: `npm run db:stop` na API.
 
 ---
 
@@ -354,6 +357,7 @@ Domínios `.com.br` são gerenciados pelo **Registro.br** (ou por outro DNS que 
 | Pré-req: GitHub CLI | Concluído (gh 2.106.1, logado como fernandomette) | `gh --version` | — |
 | Pré-req: WSL2 + Docker | Concluído (WSL 3.0.5, Docker 29.10.1) | `docker version` com Server | — |
 | Pré-req: GitHub + 2FA + repo público | Concluído (fernandomette/mette-money, gh logado) | URL do repo | — |
+| Separação em dois repositórios | Concluído (14/12/2026): `mette-money-app` (renomeado) e `mette-money-api` (novo), branches `main` e `homolog` protegidas, quadro Kanban único | Rulesets e quadro no GitHub | — |
 | 00 | **Concluída** (14/12/2026): Expo Web, Supabase local, GitHub público, verificador de segredos | Setup reproduzível + push | `local-00` |
 | 01 | Não iniciada | Navegação e testes base | `local-01` |
 | 02 | Não iniciada | Gate de segurança | `local-02` |
@@ -366,6 +370,5 @@ Domínios `.com.br` são gerenciados pelo **Registro.br** (ou por outro DNS que 
 | 09 | Não iniciada | Homologação | `v0.1.0-local` |
 
 ### Próximo passo imediato
-1. Você: atualizar Node (2.1-A), instalar WSL2 (2.1-B) e Docker Desktop (2.1-C).
-2. Você: criar conta GitHub, 2FA e repositório público `mette-money` (guia 6.1).
-3. Me avisar com a URL do repositório e a pasta escolhida → eu executo a Etapa 00.
+1. Revisar e aprovar os PRs de separação dos repositórios.
+2. Iniciar a Etapa 01 pelo quadro Kanban (coluna Para Fazer).

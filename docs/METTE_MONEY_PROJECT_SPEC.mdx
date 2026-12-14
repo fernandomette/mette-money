@@ -1,8 +1,8 @@
 ---
 title: Mette Money — Especificação do produto
-version: '1.1.0'
+version: '1.2.0'
 status: Planejamento aprovado com decisões técnicas propostas
-updated: '2026-12-08'
+updated: '2026-12-14'
 ---
 
 # Mette Money
@@ -76,6 +76,17 @@ flowchart TD
  F --> E[SMTP transacional]
  DB --> B[Backup autorizado]
 ```
+
+### Repositórios
+
+O projeto é dividido em dois repositórios públicos, publicados de forma independente:
+
+| Repositório | Conteúdo | Publicação |
+|---|---|---|
+| `mette-money-app` | Frontend Expo (web e futuro nativo), regras puras de interface, esquemas Zod e a documentação principal (esta especificação, roadmap, plano) | Netlify (site) |
+| `mette-money-api` | Migrations PostgreSQL, RLS, RPCs, testes do banco, seed fictício e backend Node (functions) | Supabase (banco) e functions |
+
+O frontend consome a API por HTTPS com o token do usuário e valida toda resposta com Zod; não recebe tipos gerados do banco. Regra de compatibilidade: a API nunca remove nem renomeia tabela, coluna, parâmetro ou campo usado pelo frontend; mudanças são aditivas e remoções ocorrem em duas publicações (o frontend deixa de usar, depois a API remove). Cada repositório tem as branches permanentes `main` (produção) e `homolog` (homologação), ambas protegidas e alteradas somente por Pull Request revisado.
 
 Código compartilhado: regras puras, tipos, esquemas, serviços e componentes. Adaptadores web/native para sessão, download, upload, biometria futura. Sem armazenar dados financeiros persistentes no browser na V1. Não colocar cache autenticado em service worker, CDN ou logs públicos. Limpar cache ao trocar ambiente/sair. HTTPS obrigatório. Chave publicável não é segredo; nenhuma chave privilegiada no bundle.
 
@@ -374,23 +385,30 @@ Testes unitários para regras puras, integração com banco local para constrain
 9. Futuro: inteligência artificial — lançamentos em linguagem natural, leitura de comprovantes, sugestões, perguntas sobre as finanças (RAG) e servidor MCP, conforme seção 16.
 
 ```text
-mette-money/
-  app/                 # rotas Expo Router
+mette-money-app/
+  src/app/             # rotas Expo Router
   src/components/      # UI compartilhada
   src/features/        # módulos de produto
   src/domain/          # regras puras e dinheiro exato
   src/services/        # clientes e adaptadores
-  src/schemas/         # validação
+  src/schemas/         # validação (inclusive das respostas da API)
   src/theme/           # design tokens
+  tests/               # unitários e E2E
+  docs/                # este MDX, roadmap, plano e changelog
+  .env.example         # nomes, nunca valores privados
+  netlify.toml
+  package.json
+  README.md
+  AGENTS.md
+
+mette-money-api/
   supabase/migrations/ # schema e políticas revisadas
   supabase/tests/      # RLS e transações
   supabase/seed.sql    # somente fictício
   netlify/functions/   # backend protegido
-  tests/               # unitários e E2E
-  docs/                # este MDX, decisões e changelog
-  .env.example         # nomes, nunca valores privados
-  .gitignore
-  netlify.toml
+  tests/               # testes do backend
+  docs/                # changelog da API
+  .env.example
   package.json
   README.md
   AGENTS.md
@@ -414,6 +432,7 @@ Antes de implementar, ler este documento e identificar decisões aplicáveis. N�
 |---|---|---|
 | 1.0.0 | 2026-12-04 | Consolidação de 28 respostas e requisitos adicionais; Master, cartões consolidados, antecipação, MDX e segurança |
 | 1.1.0 | 2026-12-08 | Seção 16: inteligência artificial como fase futura (propostas IA01–IA12, testes TIA01–TIA10); sem alteração em D01–D32 |
+| 1.2.0 | 2026-12-14 | Seção 2: projeto dividido em `mette-money-app` e `mette-money-api`, regra de compatibilidade da API e branches `main`/`homolog`; seção 13 com a estrutura dos dois repositórios; sem alteração em D01–D32 |
 
 ## 16. Inteligência artificial — fase futura (proposta)
 

@@ -1,13 +1,13 @@
 ---
 title: Mette Money — Guia de implementação local
-version: '1.1.0'
-updated: '2026-12-08'
+version: '1.2.0'
+updated: '2026-12-14'
 status: Planejamento de desenvolvimento
 ---
 
 # Mette Money — Ordem recomendada de implementação
 
-> Guia operacional complementar a `METTE_MONEY_PROJECT_SPEC.mdx`, versão 1.1.0. A especificação define o produto; este arquivo define como construí-lo, em qual ordem e quando considerar cada etapa concluída.
+> Guia operacional complementar a `METTE_MONEY_PROJECT_SPEC.mdx`, versão 1.2.0. O código é dividido em dois repositórios: `mette-money-app` (frontend e documentação) e `mette-money-api` (banco, RLS, RPCs e backend). Tarefas de banco são feitas na API; telas, no app. A especificação define o produto; este arquivo define como construí-lo, em qual ordem e quando considerar cada etapa concluída.
 
 export const Stage = ({number,title,children}) => <div style={{border:'1px solid #ccdcd5',borderRadius:12,padding:16,margin:'12px 0',borderLeft:'5px solid #14634d'}}><strong style={{color:'#14634d'}}>ETAPA {number}</strong><h3 style={{margin:'8px 0'}}>{title}</h3>{children}</div>;
 
@@ -288,24 +288,35 @@ Não avançar se esse gate falhar. Commit `feat: enforce authentication and tena
 
 ## 12. Rotina diária de desenvolvimento
 
-Em cada sessão, iniciar Docker, abrir terminal na raiz, restaurar dependências se necessário, iniciar Supabase e Expo.
+Em cada sessão, iniciar Docker e abrir um terminal para cada repositório.
+
+No `mette-money-api` (banco e API):
 
 ```bash
 npm ci
-npx supabase start
-npx expo start --web --localhost
+npm run db:start
 ```
 
-Em outro terminal, quando os scripts tiverem sido definidos na etapa 01:
+No `mette-money-app` (frontend):
 
 ```bash
+npm ci
+npm run web
+```
+
+Verificações antes de abrir PR:
+
+```bash
+# mette-money-app
 npm run lint
 npm run typecheck
 npm test
-npx supabase test db
+# mette-money-api
+npm test
+npm run db:test
 ```
 
-Para criar migrations:
+Para criar migrations (no `mette-money-api`):
 
 ```bash
 npx supabase migration new nome_descritivo
@@ -318,7 +329,11 @@ Para operações de backend necessárias, manter regras em módulos TypeScript t
 
 ### Fluxo Git por tarefa
 
+Branches permanentes em cada repositório: `main` (produção) e `homolog` (homologação), protegidas e alteradas somente por Pull Request. Trabalho normal (Feature, Fix, Documentation) sai da `homolog` e volta para a `homolog`; urgente (HotFix, HotFeature) sai da `main`, volta para a `main` e depois é sincronizado com a `homolog`. Releases periódicos por PR `homolog -> main`.
+
 ```bash
+git switch homolog
+git pull
 git switch -c feat/nome-da-tarefa
 # desenvolver, testar e revisar
 git status
@@ -327,9 +342,10 @@ git add <ARQUIVOS_REVISADOS>
 git diff --cached
 git commit -m "feat: describe change"
 git push -u origin feat/nome-da-tarefa
+gh pr create --base homolog
 ```
 
-Substituir placeholders antes de executar. Revisar e integrar à main somente após aceite. Fazer push ao término de cada tarefa/etapa. Evitar commits genéricos ou incluir arquivos não revisados. As tags locais podem ser enviadas explicitamente após validação.
+Substituir placeholders antes de executar. O merge é feito pelo responsável após revisão e teste. Uma funcionalidade que muda banco e tela gera dois PRs: primeiro a API (compatível com o frontend atual), depois o app. Fazer push ao término de cada tarefa/etapa. Evitar commits genéricos ou incluir arquivos não revisados. As tags locais podem ser enviadas explicitamente após validação.
 
 **GitHub não é backup do banco.** O código e migrations permitem recriar a estrutura, mas não recuperam dados financeiros ou identidades. Manter cópias privadas cifradas dos dados e testar restauração. No Windows, manter proteção de disco e acesso local restrito. Se um segredo for publicado, revogar/rotacionar imediatamente; excluir o arquivo do último commit não elimina o histórico.
 

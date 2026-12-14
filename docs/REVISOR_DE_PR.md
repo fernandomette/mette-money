@@ -93,7 +93,7 @@ Objetivo: tudo o que a máquina consegue provar já está verde. Revisor **não*
 
 | ID | Verificação | Tipo | Severidade | Como verificar |
 |---|---|---|---|---|
-| E3.01 | Todos os checks do GitHub passaram | AUTO | BLOQUEANTE | `gh pr checks $PR -R $REPO` |
+| E3.01 | Todos os checks do GitHub passaram, em especial o CI "Lint, tipos e testes" (`ci.yml`); o próprio check `revisar` não conta | AUTO | BLOQUEANTE | `gh pr checks $PR -R $REPO` |
 | E3.02 | Rodar localmente na branch do PR: `npm ci` sem erro | AUTO | BLOQUEANTE | `gh pr checkout $PR -R $REPO` e `npm ci` |
 | E3.03 | Lint sem erros | AUTO | BLOQUEANTE | `npm run lint` |
 | E3.04 | Typecheck sem erros | AUTO | BLOQUEANTE | `npm run typecheck` |

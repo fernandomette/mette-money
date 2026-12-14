@@ -221,7 +221,7 @@ Regra central: **a IA só cria rascunhos**; nada altera saldo sem a sua confirma
 > Regras gerais para todos os guias:
 > - **Você** cria a conta, define a senha e digita códigos de verificação. Eu não digito senhas, tokens ou dados de cartão.
 > - Use senha única e longa, guardada em gerenciador de senhas, e **ative 2FA** sempre que disponível.
-> - Chaves e senhas **nunca** vão para o GitHub, para o chat ou para arquivos `EXPO_PUBLIC_*`. Ficam no `.env.local` (ignorado pelo Git) ou nos painéis de variáveis das plataformas.
+> - Chaves e senhas **nunca** vão para o GitHub, para o chat ou para arquivos `EXPO_PUBLIC_*`. Ficam no `.env` (ignorado pelo Git) ou nos painéis de variáveis das plataformas.
 > - Os nomes de botões podem mudar levemente com o tempo; o fluxo geral permanece.
 
 ### 6.1 GitHub — Etapa 00 (obrigatória agora)
@@ -343,7 +343,7 @@ Domínios `.com.br` são gerenciados pelo **Registro.br** (ou por outro DNS que 
 3. Antes de qualquer chave: **Settings → Limits/Billing** → defina um **limite mensal de gasto** baixo (ex.: USD 10) e alertas por e-mail. Adicionar crédito/cartão é feito por você.
 4. Leia os termos de uso de dados (retenção e não uso para treinamento) e registre a conclusão na spec (IA04).
 5. **API Keys → Create Key** → nome `mette-money-dev-backend`, restrita ao workspace do projeto. A chave aparece **uma única vez**: guarde no gerenciador de senhas.
-6. Desenvolvimento local: coloque a chave apenas em `.env.local` como `ANTHROPIC_API_KEY` (sem prefixo `EXPO_PUBLIC_`). Produção: variável **secreta** da Netlify com escopo *Functions*.
+6. Desenvolvimento local: coloque a chave apenas no `.env` do `mette-money-api` como `ANTHROPIC_API_KEY` (sem prefixo `EXPO_PUBLIC_`). Produção: variável **secreta** da Netlify com escopo *Functions*.
 7. Ative 2FA na conta do console.
 8. Se a chave vazar: revogue em *API Keys* imediatamente e crie outra. O verificador de segredos do repositório deve bloquear chaves no commit/push.
 

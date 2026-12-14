@@ -4,6 +4,11 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
 ## [Não lançado]
 
+### Arquivo de configuração único (14/12/2026)
+
+- `.env.local` substituído por um único `.env`, organizado por seções e criado a partir do `.env.example`. Mesmo padrão do `mette-money-api`.
+- README, SECURITY.md, roadmap e plano atualizados.
+
 ### Separação em dois repositórios e branch homolog (14/12/2026)
 
 - Repositório renomeado de `mette-money` para `mette-money-app` (frontend e documentação). Banco, RLS, RPCs e backend movidos para o novo `mette-money-api`.

@@ -135,19 +135,39 @@ npm run db:start
 npm run web
 ```
 
-Fim do dia — salvar no GitHub:
+### Fluxo de trabalho: branch → Pull Request → revisão → merge
 
-```bash
-git status                      # o que mudou?
-npm run check:secrets           # nada sigiloso?
-git add -A
-git diff --cached --stat        # revisar a lista do que vai subir
-git commit -m "feat: descreva o que foi feito"
-git push
-npm run db:stop                 # opcional: desliga o banco local
-```
+A `main` só recebe mudanças **revisadas por Pull Request**. Ninguém faz push direto na `main`.
 
-Mensagens de commit seguem o padrão `tipo: descrição` (`feat`, `fix`, `docs`, `chore`, `test`, `refactor`).
+1. Atualizar a `main` e criar uma branch para a tarefa:
+   ```bash
+   git switch main
+   git pull
+   git switch -c feat/nome-da-tarefa
+   ```
+2. Trabalhar e salvar (pode haver vários commits):
+   ```bash
+   git status                      # o que mudou?
+   git add -A
+   git diff --cached --stat        # revisar a lista do que vai subir
+   git commit -m "feat: descreva o que foi feito"
+   ```
+3. Enviar a branch e abrir o Pull Request:
+   ```bash
+   git push -u origin feat/nome-da-tarefa
+   gh pr create --base main --fill
+   ```
+4. **Revisão no GitHub** (aba *Pull requests* → *Files changed*): ler cada arquivo, conferir o checklist de segurança abaixo e comentar o que precisar mudar.
+5. Aprovado: botão **Merge pull request** (ou *Squash and merge*) → *Confirm* → *Delete branch*.
+6. Voltar para a `main` atualizada:
+   ```bash
+   git switch main
+   git pull
+   ```
+
+Prefixos de branch e de commit: `feat` (funcionalidade), `fix` (correção), `docs` (documentação), `chore` (manutenção), `test` (testes), `refactor` (reorganização sem mudar comportamento).
+
+Fim do dia: se a tarefa não terminou, faça commit e `git push` da **branch** (o trabalho fica salvo no GitHub sem entrar na `main`); `npm run db:stop` desliga o banco local.
 
 ## Segurança do repositório
 

@@ -14,6 +14,14 @@ Leia integralmente `docs/METTE_MONEY_PROJECT_SPEC.mdx` e `docs/METTE_MONEY_IMPLE
 - Não declarar testes aprovados sem executá-los. Ao concluir uma etapa: atualizar `docs/CHANGELOG.md` e o controle de execução em `docs/PLANO_DE_EXECUCAO.md`.
 - Conflito com a especificação: registrar divergência e pedir decisão antes de alterar regra financeira aprovada.
 
+## Fluxo Git obrigatório (Pull Request)
+
+- **Nunca** commitar ou dar push direto na `main`. Toda mudança vai para uma branch: `feat/…`, `fix/…`, `docs/…`, `chore/…`, `test/…`.
+- Ao terminar: `git push -u origin <branch>` e abrir Pull Request para `main` com `gh pr create`, descrição em português (o que mudou, por quê, como testar, checklist de segurança).
+- **Nunca** fazer merge do PR: o responsável revisa e faz o merge.
+- Tags de etapa (`local-NN`) somente depois do merge, sobre a `main` atualizada.
+- Após o merge: `git switch main && git pull` antes de começar a próxima tarefa.
+
 ## Expo has changed — do not trust your training data
 
 Expo ships breaking changes every SDK release. Before writing any code that touches an Expo, EAS, or React Native API:

@@ -4,9 +4,12 @@
 #   - Em todo Pull Request para `homolog` ou `main` (inclusive a cada commit novo no PR).
 #   - Em todo push que chega a `homolog` ou `main` (ou seja, depois de cada merge).
 #
-# O que faz: instala as dependências exatas do package-lock.json e roda as mesmas checagens
-# do `npm run check` local, mais o verificador de segredos. Se qualquer passo falhar, o job
-# fica vermelho. Com o check marcado como obrigatório nos rulesets, o merge fica bloqueado.
+# O que faz (dois jobs em paralelo):
+#   - "Lint, tipos e testes": instala as dependências exatas do package-lock.json e roda as checagens
+#     do `npm run check` local, mais o verificador de segredos.
+#   - "Testes E2E (Playwright)": gera o build web e testa no navegador, em celular e desktop.
+# Se qualquer passo falhar, o job fica vermelho. Com os checks marcados como obrigatórios
+# nos rulesets, o merge fica bloqueado.
 #
 # Diferente da revisão do Claude (revisao-pr.yml): aqui não há IA nem secret; é só a máquina
 # provando que o código compila, segue o lint e passa nos testes.
@@ -59,3 +62,38 @@ jobs:
 
       - name: Testes (Vitest)
         run: npm test
+
+  e2e:
+    # Testes ponta a ponta: abrem o build web de produção no Chromium, em celular e desktop.
+    name: Testes E2E (Playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v6
+
+      - name: Instalar Node (versão do .nvmrc)
+        uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Instalar dependências (npm ci)
+        run: npm ci --no-audit --no-fund
+
+      - name: Instalar o navegador Chromium do Playwright
+        run: npx playwright install --with-deps chromium
+
+      - name: Rodar testes E2E (gera o build web e testa)
+        run: npm run test:e2e
+
+      # Se algo falhar, o relatório (com prints e rastro) fica disponível para download
+      # na página da execução, em "Artifacts", por 7 dias.
+      - name: Guardar relatório do Playwright
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: relatorio-playwright
+          path: playwright-report/
+          retention-days: 7

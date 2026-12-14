@@ -112,7 +112,8 @@ Abra o endereço exibido (normalmente `http://localhost:8081`).
 | `npm run web` | Expo Web em `localhost` |
 | `npm run lint` | ESLint com as regras do Expo (`eslint.config.js`) |
 | `npm run typecheck` | Checagem de tipos TypeScript (modo estrito) |
-| `npm test` | Testes (Vitest) |
+| `npm test` | Testes unitários (Vitest), em `tests/` e `src/` |
+| `npm run test:e2e` | Testes ponta a ponta (Playwright), em `e2e/`: gera o build web, abre no Chromium e testa em celular e desktop. Na primeira vez, instale o navegador com `npx playwright install chromium` |
 | `npm run check` | Roda `lint`, `typecheck` e `test` em sequência; use antes de abrir um PR |
 | `npm run check:secrets` | Procura arquivos/segredos proibidos antes de commitar |
 
@@ -164,7 +165,7 @@ Duas branches permanentes, ambas protegidas por rulesets (*Settings → Rules �
    git push -u origin feat/nome-da-tarefa
    gh pr create --base homolog --fill
    ```
-4. **CI automático:** o workflow `.github/workflows/ci.yml` roda no GitHub o verificador de segredos, `lint`, `typecheck` e testes. O resultado aparece no PR como o check **"Lint, tipos e testes"**; vermelho bloqueia o merge (quando o check está marcado como obrigatório nos rulesets). Para ver o erro: no PR, *Checks* → clicar no passo que falhou.
+4. **CI automático:** o workflow `.github/workflows/ci.yml` roda no GitHub dois checks: **"Lint, tipos e testes"** (verificador de segredos, `lint`, `typecheck` e testes unitários) e **"Testes E2E (Playwright)"** (o app aberto no navegador, em celular e desktop). Vermelho bloqueia o merge quando os checks estão marcados como obrigatórios nos rulesets. Para ver o erro: no PR, *Checks* → clicar no passo que falhou; no E2E, o relatório com prints fica em *Artifacts* da execução.
 5. **Revisão no GitHub** (aba *Pull requests* → *Files changed*): ler cada arquivo, conferir o checklist de segurança abaixo e comentar o que precisar mudar.
 6. Aprovado: botão **Merge pull request** (ou *Squash and merge*) → *Confirm*. A branch da tarefa é apagada automaticamente (*Settings → General → Automatically delete head branches*); o histórico continua no PR. `main` e `homolog` nunca são apagadas, porque os rulesets bloqueiam a exclusão.
 7. Voltar para a `homolog` atualizada:

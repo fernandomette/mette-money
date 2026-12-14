@@ -137,7 +137,7 @@ npm run web
 
 ### Fluxo de trabalho: branch → Pull Request → revisão → merge
 
-A `main` só recebe mudanças **revisadas por Pull Request**. Ninguém faz push direto na `main`.
+A `main` só recebe mudanças **revisadas por Pull Request**. Ninguém faz push direto na `main`: o GitHub recusa, pelo ruleset **"Proteger main"** (*Settings → Rules → Rulesets*), que exige Pull Request, exige comentários de revisão resolvidos e bloqueia force push e exclusão da branch.
 
 1. Atualizar a `main` e criar uma branch para a tarefa:
    ```bash

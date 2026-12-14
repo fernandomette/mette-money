@@ -4,6 +4,14 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
 ## [Não lançado]
 
+### Etapa 01 — TypeScript estrito, ESLint e scripts de qualidade (14/12/2026)
+
+- `tsconfig.json`: `noUncheckedIndexedAccess` ativado (além de `strict`); acesso como `lista[i]` passa a ser tratado como possivelmente `undefined`.
+- ESLint 9 com `eslint-config-expo` (dependências de desenvolvimento) e `eslint.config.js`; `npm run lint` roda sem perguntas.
+- `src/expo-types.d.ts` versionado, para `npm run typecheck` funcionar num clone novo (o `expo-env.d.ts` só é gerado pelo `expo start` e fica fora do Git).
+- Corrigidos o erro de tipo do template em `src/components/app-tabs.web.tsx` (o `ref` do slot continua repassado ao `Pressable`, com cast explícito) e o erro de lint em `src/hooks/use-color-scheme.web.ts` (agora com `useSyncExternalStore`).
+- Novo script `npm run check` (lint + typecheck + testes). Hook `pre-push` passa a bloquear push com erro de tipo.
+
 ### Ajustes na revisão automática de PR (14/12/2026)
 
 - Lint passa a rodar quando o repositório tem só um dos formatos de configuração do ESLint (antes era dado como "não rodou").

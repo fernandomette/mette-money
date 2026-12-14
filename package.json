@@ -34,6 +34,8 @@
   },
   "devDependencies": {
     "@types/react": "~19.3.0",
+    "eslint": "^9.39.5",
+    "eslint-config-expo": "~58.0.4",
     "typescript": "~6.0.3",
     "vitest": "^5.1.2"
   },
@@ -46,7 +48,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "web": "expo start --web --localhost",
-    "check:secrets": "node scripts/check-secrets.mjs"
+    "check:secrets": "node scripts/check-secrets.mjs",
+    "check": "npm run lint && npm run typecheck && npm test"
   },
   "private": true,
   "engines": {

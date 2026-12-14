@@ -357,7 +357,7 @@ Domínios `.com.br` são gerenciados pelo **Registro.br** (ou por outro DNS que 
 | Pré-req: GitHub CLI | Concluído (gh 2.106.1, logado como fernandomette) | `gh --version` | — |
 | Pré-req: WSL2 + Docker | Concluído (WSL 3.0.5, Docker 29.10.1) | `docker version` com Server | — |
 | Pré-req: GitHub + 2FA + repo público | Concluído (fernandomette/mette-money, gh logado) | URL do repo | — |
-| Separação em dois repositórios | Concluído (14/12/2026): `mette-money-app` (renomeado) e `mette-money-api` (novo), branches `main` e `homolog` protegidas, quadro Kanban único | Rulesets e quadro no GitHub | — |
+| Separação em dois repositórios | Concluído (14/12/2026): `mette-money-app` (renomeado) e `mette-money-api` (novo), branches `main` e `homolog` protegidas, quadro Kanban único. Publicado na `main` pelos releases app #44 e API #56 | Rulesets, quadro e releases no GitHub | — |
 | 00 | **Concluída** (14/12/2026): Expo Web, Supabase local, GitHub público, verificador de segredos | Setup reproduzível + push | `local-00` |
 | 01 | Não iniciada | Navegação e testes base | `local-01` |
 | 02 | Não iniciada | Gate de segurança | `local-02` |
@@ -370,5 +370,5 @@ Domínios `.com.br` são gerenciados pelo **Registro.br** (ou por outro DNS que 
 | 09 | Não iniciada | Homologação | `v0.1.0-local` |
 
 ### Próximo passo imediato
-1. Revisar e aprovar os PRs de separação dos repositórios.
-2. Iniciar a Etapa 01 pelo quadro Kanban (coluna Para Fazer).
+1. Iniciar a Etapa 01 pelo quadro Kanban (coluna Para Fazer), a partir da branch `homolog` do `mette-money-app`.
+2. Próximo release `homolog -> main` do app inclui o PR #45 (um único `.env`).

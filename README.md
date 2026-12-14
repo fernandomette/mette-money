@@ -164,7 +164,7 @@ Duas branches permanentes, ambas protegidas por rulesets (*Settings → Rules �
    gh pr create --base homolog --fill
    ```
 4. **Revisão no GitHub** (aba *Pull requests* → *Files changed*): ler cada arquivo, conferir o checklist de segurança abaixo e comentar o que precisar mudar.
-5. Aprovado: botão **Merge pull request** (ou *Squash and merge*) → *Confirm* → *Delete branch* (apaga só a branch da tarefa).
+5. Aprovado: botão **Merge pull request** (ou *Squash and merge*) → *Confirm*. A branch da tarefa é apagada automaticamente (*Settings → General → Automatically delete head branches*); o histórico continua no PR. `main` e `homolog` nunca são apagadas, porque os rulesets bloqueiam a exclusão.
 6. Voltar para a `homolog` atualizada:
    ```bash
    git switch homolog

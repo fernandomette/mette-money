@@ -14,6 +14,12 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
 - `.env.local` substituído por um único `.env`, organizado por seções e criado a partir do `.env.example`. Mesmo padrão do `mette-money-api`.
 - README, SECURITY.md, roadmap e plano atualizados.
+- Branches mescladas passam a ser apagadas automaticamente nos dois repositórios (*Automatically delete head branches*); `main` e `homolog` são preservadas pelos rulesets.
+- Label `Release` criada nos dois repositórios para os PRs `homolog -> main`.
+
+## [Release 14/12/2026] - PR #44 (homolog -> main)
+
+Primeiro release pelo fluxo `homolog -> main`. A branch `homolog` permaneceu após o merge, confirmando a proteção contra exclusão. Issues entregues: #6 e #7.
 
 ### Separação em dois repositórios e branch homolog (14/12/2026)
 

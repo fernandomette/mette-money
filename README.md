@@ -80,22 +80,22 @@ A partir daí, todo `git commit` e todo `git push` executam `scripts/check-secre
 **Windows (PowerShell):**
 
 ```powershell
-Copy-Item .env.example .env.local
+Copy-Item .env.example .env
 ```
 
 **Linux / macOS (bash/zsh):**
 
 ```bash
-cp .env.example .env.local
+cp .env.example .env
 ```
 
-O `.env.local` é ignorado pelo Git e nunca deve ser enviado.
+O `.env` é o único arquivo de configuração local, organizado por seções. É ignorado pelo Git e nunca deve ser enviado.
 
 ### 4. Iniciar a API local
 
 A API fica no repositório [mette-money-api](https://github.com/fernandomette/mette-money-api). Siga o README de lá (clonar ao lado deste projeto, `npm ci`, `npm run db:start`).
 
-O comando `npm run db:status`, executado **na pasta da API**, mostra a URL da API e a *publishable key*: copie as duas para o `.env.local` **deste** projeto. **Nunca** coloque a *secret key* aqui nem em variáveis `EXPO_PUBLIC_*`.
+O comando `npm run db:status`, executado **na pasta da API**, mostra a URL da API e a *publishable key*: copie as duas para o `.env` **deste** projeto. **Nunca** coloque a *secret key* aqui nem em variáveis `EXPO_PUBLIC_*`.
 
 ### 5. Iniciar o app
 
@@ -164,7 +164,7 @@ Duas branches permanentes, ambas protegidas por rulesets (*Settings → Rules �
    gh pr create --base homolog --fill
    ```
 4. **Revisão no GitHub** (aba *Pull requests* → *Files changed*): ler cada arquivo, conferir o checklist de segurança abaixo e comentar o que precisar mudar.
-5. Aprovado: botão **Merge pull request** (ou *Squash and merge*) → *Confirm* → *Delete branch* (apaga só a branch da tarefa).
+5. Aprovado: botão **Merge pull request** (ou *Squash and merge*) → *Confirm*. A branch da tarefa é apagada automaticamente (*Settings → General → Automatically delete head branches*); o histórico continua no PR. `main` e `homolog` nunca são apagadas, porque os rulesets bloqueiam a exclusão.
 6. Voltar para a `homolog` atualizada:
    ```bash
    git switch homolog
@@ -207,7 +207,7 @@ Proteções automáticas (após `git config core.hooksPath .githooks`):
 ### Regras
 
 - Vai para o Git: código, migrations, testes, documentação e seed **fictício**.
-- **Nunca** vai para o Git: `.env.local`, chaves, tokens, senhas, backups, planilhas `.xlsx`, dumps de banco, dados financeiros reais. Ver `.gitignore`.
+- **Nunca** vai para o Git: `.env`, chaves, tokens, senhas, backups, planilhas `.xlsx`, dumps de banco, dados financeiros reais. Ver `.gitignore`.
 - `EXPO_PUBLIC_*` é público no bundle do navegador — nenhuma chave privilegiada ali.
 - Se um segredo for enviado por engano: **revogue/troque a chave imediatamente**. Apagar o arquivo em um commit novo não remove do histórico.
 - Não executar deploy nesta fase.

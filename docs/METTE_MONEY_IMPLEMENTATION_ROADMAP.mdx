@@ -162,7 +162,7 @@ Substituir o placeholder pela URL real apenas no terminal. Se `origin` já exist
 
 <Stage number="01" title="Estrutura visual antes das funcionalidades">Resultado: navegação responsiva e componentes reutilizáveis, sem simular segurança real.</Stage>
 
-1. Configurar TypeScript estrito, lint, scripts de teste e typecheck, e CI no GitHub Actions (`.github/workflows/ci.yml`) rodando lint, typecheck, testes e verificador de segredos em todo PR para `homolog` e `main`, com o check obrigatório nos rulesets. O CI roda em máquina temporária do GitHub, só com dados fictícios, sem deploy: não conflita com a fase somente local.
+1. Configurar TypeScript estrito, lint, scripts de teste e typecheck, e CI no GitHub Actions (`.github/workflows/ci.yml`) rodando lint, typecheck, testes unitários (Vitest), testes ponta a ponta (Playwright, no build web, em larguras de celular e desktop) e verificador de segredos em todo PR para `homolog` e `main`, com os checks obrigatórios nos rulesets. Cada tela nova ganha teste E2E do seu fluxo principal. O CI roda em máquina temporária do GitHub, só com dados fictícios, sem deploy: não conflita com a fase somente local.
 2. Definir tokens de tema a partir da especificação: verde escuro, verde de ação, superfícies claras, espaçamento e tipografia; componentes com contraste e foco acessível.
 3. Criar rotas de login, verificação, seleção de ambiente, tabs Início/Mensal/Lançar/Cartões/Contas e configurações. Usar protótipos da seção 10 como referência, não como código de produção.
 4. Implementar componentes de moeda, formulário, confirmação, estados vazios, loading, erro e alerta. Não utilizar cálculos financeiros reais com ponto flutuante.
@@ -177,7 +177,7 @@ Substituir o placeholder pela URL real apenas no terminal. Se `origin` já exist
 
 ### Ordem interna
 
-0. Antes das migrations, configurar o CI do `mette-money-api`: em todo PR, subir o Supabase local dentro do GitHub Actions, aplicar as migrations do zero (`supabase db reset`) e rodar os testes de banco/RLS (`supabase test db`), com o check obrigatório nos rulesets. O gate abaixo depende desses testes rodarem em todo PR.
+0. Antes das migrations, configurar o CI do `mette-money-api`: em todo PR, subir o Supabase local dentro do GitHub Actions, aplicar as migrations do zero (`supabase db reset`), rodar os testes de banco/RLS (`supabase test db`, pgTAP) e os testes de integração em Vitest que chamam a API local como o app chamaria (sessões de usuários fictícios via `supabase-js`), com o check obrigatório nos rulesets. O gate abaixo depende desses testes rodarem em todo PR.
 1. Criar migrations de perfis, status global, `workspaces`, `workspace_members`, convites, autorizações de criação, dispositivos e eventos de segurança, seguindo a seção 7 da especificação.
 2. Separar `is_admin` em registro protegido, default false, sem escrita pela API comum. Provisionamento Master apenas por acesso administrativo autorizado ao banco; procedimento privado fora deste documento. Não expor lista global a membros.
 3. Ativar RLS default deny; validar usuário, vínculo, ambiente ativo e autorização da sessão. Usar constraints compostas para impedir relações cruzadas. Aplicar proteção às funções, views, arquivos e canais de atualização.

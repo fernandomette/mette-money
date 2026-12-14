@@ -6,10 +6,13 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
 ### Etapa 01 — CI no GitHub Actions (14/12/2026)
 
-- Workflow `.github/workflows/ci.yml`: em todo PR e push para `homolog` e `main`, roda `npm ci`, verificador de segredos, `lint`, `typecheck` e testes. Check "Lint, tipos e testes", sem secrets e com permissão só de leitura.
+- Workflow `.github/workflows/ci.yml`: em todo PR e push para `homolog` e `main`, sem secrets e com permissão só de leitura, roda dois checks em paralelo:
+  - "Lint, tipos e testes": `npm ci`, verificador de segredos, `lint`, `typecheck` e testes unitários (Vitest).
+  - "Testes E2E (Playwright)": gera o build web de produção (`expo export` + `expo serve`) e testa no Chromium, em celular (Pixel 7) e desktop. Relatório guardado como artifact quando falha.
+- Playwright (`@playwright/test`, dev), `playwright.config.ts`, testes iniciais em `e2e/` (abrir sem erros, navegar por clique e por teclado) e script `npm run test:e2e`. Os testes do template serão substituídos no card da navegação principal (#16).
 - Decisão: CI acrescentado ao roadmap (Etapa 01 no app; na Etapa 02, CI da API com Supabase local antes das migrations). Roda em máquina temporária do GitHub, só com dados fictícios; não conflita com a fase somente local.
 - README: passo do CI no fluxo de Pull Request.
-- Pendente (configuração da conta): marcar o check como obrigatório nos rulesets "Proteger homolog" e "Proteger main".
+- Pendente (configuração da conta): marcar os dois checks como obrigatórios nos rulesets "Proteger homolog" e "Proteger main".
 
 ### Etapa 01 — TypeScript estrito, ESLint e scripts de qualidade (14/12/2026)
 

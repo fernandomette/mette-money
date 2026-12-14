@@ -29,6 +29,10 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 - `.env.local` criado com URL da API e publishable key locais (ignorado pelo Git).
 - `analytics` desativado em `supabase/config.jsonc`: o coletor `vector` reiniciava em loop no Windows.
 
+### Fluxo de Pull Request (14/12/2026)
+
+- A partir de agora, toda mudança vai por branch + Pull Request para `main`, com revisão e merge feitos pelo responsável. Documentado no README e no AGENTS.md.
+
 ### Fechamento da Etapa 00 (14/12/2026) — tag `local-00`
 
 - Supabase reiniciado sem analytics/vector: 10 contêineres saudáveis.

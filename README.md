@@ -3,6 +3,13 @@
 Controle financeiro familiar — simples como uma planilha e consistente como um sistema financeiro.
 
 > **Fase atual: desenvolvimento 100% local.** Sem Supabase remoto, sem Netlify, sem deploy, sem DNS. Somente dados fictícios.
+
+| Repositório | Conteúdo |
+|---|---|
+| **mette-money-app** (este) | Frontend Expo (web e futuro celular) e documentação principal |
+| [mette-money-api](https://github.com/fernandomette/mette-money-api) | Banco de dados (Supabase/PostgreSQL), regras RLS, RPCs e backend |
+
+O app consome a API por HTTPS com o token do usuário e valida as respostas com Zod. Cada repositório é publicado de forma independente.
 > Especificação: [docs/METTE_MONEY_PROJECT_SPEC.mdx](docs/METTE_MONEY_PROJECT_SPEC.mdx) · Roadmap: [docs/METTE_MONEY_IMPLEMENTATION_ROADMAP.mdx](docs/METTE_MONEY_IMPLEMENTATION_ROADMAP.mdx) · Plano: [docs/PLANO_DE_EXECUCAO.md](docs/PLANO_DE_EXECUCAO.md)
 
 ## Pré-requisitos
@@ -11,10 +18,10 @@ Controle financeiro familiar — simples como uma planilha e consistente como um
 |---|---|---|
 | Node.js | 24.x (ver `.nvmrc`) | Inclui o npm 11 |
 | Git | 2.40+ | |
-| Docker | Docker Desktop (Windows/macOS) ou Docker Engine (Linux) | Necessário para o Supabase local |
+| Docker | Docker Desktop (Windows/macOS) ou Docker Engine (Linux) | Necessário para rodar a API localmente |
 | WSL2 | somente Windows | Usado pelo Docker Desktop |
 
-Expo SDK 58 e Supabase CLI 3.5 são instalados pelo próprio projeto (`npm ci`); não é preciso instalá-los globalmente.
+O Expo SDK 58 é instalado pelo próprio projeto (`npm ci`). Docker e WSL2 são usados pelo repositório da API; veja o README de lá.
 
 ### Windows
 
@@ -53,8 +60,8 @@ Os comandos são os mesmos nos três sistemas; muda apenas a forma de copiar arq
 ### 1. Baixar o código e as dependências
 
 ```bash
-git clone <URL_DO_REPOSITORIO> mette-money
-cd mette-money
+git clone https://github.com/fernandomette/mette-money-app.git
+cd mette-money-app
 npm ci
 ```
 
@@ -84,26 +91,11 @@ cp .env.example .env.local
 
 O `.env.local` é ignorado pelo Git e nunca deve ser enviado.
 
-### 4. Iniciar o Supabase local
+### 4. Iniciar a API local
 
-Abra o Docker (Windows/macOS: Docker Desktop até mostrar **Engine running**; Linux: `sudo systemctl start docker` se não estiver ativo) e rode:
+A API fica no repositório [mette-money-api](https://github.com/fernandomette/mette-money-api). Siga o README de lá (clonar ao lado deste projeto, `npm ci`, `npm run db:start`).
 
-```bash
-npm run db:start
-npm run db:status
-```
-
-O primeiro `db:start` baixa as imagens Docker (alguns minutos). O `db:status` mostra os endereços da **API**, do **Studio** e da **caixa de e-mail de testes**, além das chaves locais. Use os endereços exibidos — não assuma portas fixas.
-
-> **Windows — portas na rede:** o Docker Desktop publica as portas do Supabase em todas as interfaces (`0.0.0.0`), e o ajuste `"ip"` do Docker Engine não muda isso. Mantenha o Firewall do Windows ativo e, como reforço, crie uma regra de bloqueio (PowerShell **como administrador**; o tráfego do próprio PC continua funcionando):
->
-> ```powershell
-> New-NetFirewallRule -DisplayName "Mette Money - bloquear Supabase local na rede" -Direction Inbound -Protocol TCP -LocalPort 54320-54329 -Action Block -Profile Any
-> ```
->
-> Linux: o Docker Engine respeita `"ip": "127.0.0.1"` em `/etc/docker/daemon.json`.
-
-Copie a URL da API e a *publishable key* para o `.env.local`. **Nunca** coloque a *secret key* em variáveis `EXPO_PUBLIC_*`.
+O comando `npm run db:status`, executado **na pasta da API**, mostra a URL da API e a *publishable key*: copie as duas para o `.env.local` **deste** projeto. **Nunca** coloque a *secret key* aqui nem em variáveis `EXPO_PUBLIC_*`.
 
 ### 5. Iniciar o app
 
@@ -122,26 +114,40 @@ Abra o endereço exibido (normalmente `http://localhost:8081`).
 | `npm run typecheck` | Checagem de tipos TypeScript |
 | `npm test` | Testes (Vitest) |
 | `npm run check:secrets` | Procura arquivos/segredos proibidos antes de commitar |
-| `npm run db:start` / `db:stop` / `db:status` | Supabase local |
 
 ## Rotina diária
 
 Início do dia:
 
 ```bash
+# terminal 1, na pasta mette-money-api
+git pull
+npm run db:start
+
+# terminal 2, na pasta mette-money-app
 git pull
 npm ci              # só se package-lock.json mudou
-npm run db:start
 npm run web
 ```
 
 ### Fluxo de trabalho: branch → Pull Request → revisão → merge
 
-A `main` só recebe mudanças **revisadas por Pull Request**. Ninguém faz push direto na `main`: o GitHub recusa, pelo ruleset **"Proteger main"** (*Settings → Rules → Rulesets*), que exige Pull Request, exige comentários de revisão resolvidos e bloqueia force push e exclusão da branch.
+Duas branches permanentes, ambas protegidas por rulesets (*Settings → Rules → Rulesets*: **"Proteger main"** e **"Proteger homolog"**). Elas só recebem Pull Request, exigem comentários de revisão resolvidos e bloqueiam force push e exclusão.
 
-1. Atualizar a `main` e criar uma branch para a tarefa:
+| Branch | Papel |
+|---|---|
+| `main` | Produção: o que já foi liberado |
+| `homolog` | Homologação: base de todo trabalho não urgente; nunca é apagada |
+
+| Tipo de trabalho (label) | Sai de | PR para | Depois |
+|---|---|---|---|
+| Feature, Fix, Documentation | `homolog` | `homolog` | Entra na `main` no próximo release |
+| HotFix, HotFeature | `main` | `main` | PR `main -> homolog` para sincronizar |
+| Release (periódico) | `homolog` | `main` | Tag de versão |
+
+1. Atualizar a `homolog` e criar uma branch para a tarefa:
    ```bash
-   git switch main
+   git switch homolog
    git pull
    git switch -c feat/nome-da-tarefa
    ```
@@ -155,19 +161,21 @@ A `main` só recebe mudanças **revisadas por Pull Request**. Ninguém faz push 
 3. Enviar a branch e abrir o Pull Request:
    ```bash
    git push -u origin feat/nome-da-tarefa
-   gh pr create --base main --fill
+   gh pr create --base homolog --fill
    ```
 4. **Revisão no GitHub** (aba *Pull requests* → *Files changed*): ler cada arquivo, conferir o checklist de segurança abaixo e comentar o que precisar mudar.
-5. Aprovado: botão **Merge pull request** (ou *Squash and merge*) → *Confirm* → *Delete branch*.
-6. Voltar para a `main` atualizada:
+5. Aprovado: botão **Merge pull request** (ou *Squash and merge*) → *Confirm* → *Delete branch* (apaga só a branch da tarefa).
+6. Voltar para a `homolog` atualizada:
    ```bash
-   git switch main
+   git switch homolog
    git pull
    ```
 
+As tarefas ficam no quadro Kanban do projeto, compartilhado com a API. Uma issue só fecha automaticamente (`Closes #N`) quando o PR chega à `main`, ou seja, no release.
+
 Prefixos de branch e de commit: `feat` (funcionalidade), `fix` (correção), `docs` (documentação), `chore` (manutenção), `test` (testes), `refactor` (reorganização sem mudar comportamento).
 
-Fim do dia: se a tarefa não terminou, faça commit e `git push` da **branch** (o trabalho fica salvo no GitHub sem entrar na `main`); `npm run db:stop` desliga o banco local.
+Fim do dia: se a tarefa não terminou, faça commit e `git push` da **branch** (o trabalho fica salvo no GitHub sem entrar na `homolog`); `npm run db:stop`, na pasta da API, desliga o banco local.
 
 ## Segurança do repositório
 
@@ -202,8 +210,7 @@ Proteções automáticas (após `git config core.hooksPath .githooks`):
 - **Nunca** vai para o Git: `.env.local`, chaves, tokens, senhas, backups, planilhas `.xlsx`, dumps de banco, dados financeiros reais. Ver `.gitignore`.
 - `EXPO_PUBLIC_*` é público no bundle do navegador — nenhuma chave privilegiada ali.
 - Se um segredo for enviado por engano: **revogue/troque a chave imediatamente**. Apagar o arquivo em um commit novo não remove do histórico.
-- Não executar `supabase link`, `db push` ou deploy nesta fase.
-- `npx supabase db reset` apaga o banco local: use apenas com dados fictícios.
+- Não executar deploy nesta fase.
 - **GitHub não é backup do banco de dados.**
 
 ## Estrutura
@@ -216,8 +223,6 @@ src/domain/         regras puras e dinheiro exato
 src/services/       clientes e adaptadores
 src/schemas/        validação (zod)
 src/theme/          design tokens
-supabase/           config, migrations, testes de banco, seed fictício
-netlify/functions/  reservado para backend futuro/local
 scripts/            utilitários (verificador de segredos)
 .githooks/          hooks do Git (pre-commit)
 tests/              testes unitários e E2E

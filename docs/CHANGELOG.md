@@ -4,6 +4,13 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
 ## [Não lançado]
 
+### Etapa 01 — CI no GitHub Actions (14/12/2026)
+
+- Workflow `.github/workflows/ci.yml`: em todo PR e push para `homolog` e `main`, roda `npm ci`, verificador de segredos, `lint`, `typecheck` e testes. Check "Lint, tipos e testes", sem secrets e com permissão só de leitura.
+- Decisão: CI acrescentado ao roadmap (Etapa 01 no app; na Etapa 02, CI da API com Supabase local antes das migrations). Roda em máquina temporária do GitHub, só com dados fictícios; não conflita com a fase somente local.
+- README: passo do CI no fluxo de Pull Request.
+- Pendente (configuração da conta): marcar o check como obrigatório nos rulesets "Proteger homolog" e "Proteger main".
+
 ### Etapa 01 — TypeScript estrito, ESLint e scripts de qualidade (14/12/2026)
 
 - `tsconfig.json`: `noUncheckedIndexedAccess` ativado (além de `strict`); acesso como `lista[i]` passa a ser tratado como possivelmente `undefined`.

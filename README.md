@@ -164,9 +164,10 @@ Duas branches permanentes, ambas protegidas por rulesets (*Settings → Rules �
    git push -u origin feat/nome-da-tarefa
    gh pr create --base homolog --fill
    ```
-4. **Revisão no GitHub** (aba *Pull requests* → *Files changed*): ler cada arquivo, conferir o checklist de segurança abaixo e comentar o que precisar mudar.
-5. Aprovado: botão **Merge pull request** (ou *Squash and merge*) → *Confirm*. A branch da tarefa é apagada automaticamente (*Settings → General → Automatically delete head branches*); o histórico continua no PR. `main` e `homolog` nunca são apagadas, porque os rulesets bloqueiam a exclusão.
-6. Voltar para a `homolog` atualizada:
+4. **CI automático:** o workflow `.github/workflows/ci.yml` roda no GitHub o verificador de segredos, `lint`, `typecheck` e testes. O resultado aparece no PR como o check **"Lint, tipos e testes"**; vermelho bloqueia o merge (quando o check está marcado como obrigatório nos rulesets). Para ver o erro: no PR, *Checks* → clicar no passo que falhou.
+5. **Revisão no GitHub** (aba *Pull requests* → *Files changed*): ler cada arquivo, conferir o checklist de segurança abaixo e comentar o que precisar mudar.
+6. Aprovado: botão **Merge pull request** (ou *Squash and merge*) → *Confirm*. A branch da tarefa é apagada automaticamente (*Settings → General → Automatically delete head branches*); o histórico continua no PR. `main` e `homolog` nunca são apagadas, porque os rulesets bloqueiam a exclusão.
+7. Voltar para a `homolog` atualizada:
    ```bash
    git switch homolog
    git pull

@@ -1,40 +1,37 @@
 /**
- * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
- * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://unistyl.es/), etc.
+ * Adaptador TEMPORÁRIO do template do Expo para os design tokens de `@/theme`.
+ * Mantém os nomes que as telas do template usam (Colors, Spacing, Fonts...) sem cores próprias.
+ * Será removido junto com o template (card "Criar fixtures fictícias e remover o template", #19).
+ * Código novo deve importar de `@/theme`, não daqui.
  */
 
 import '@/global.css';
 
 import { Platform } from 'react-native';
 
+import { maxContentWidth, themes } from '@/theme';
+
+const templateColors = {
+  text: themes.light.text,
+  background: themes.light.background,
+  backgroundElement: themes.light.surfaceMuted,
+  backgroundSelected: themes.light.surfaceSelected,
+  textSecondary: themes.light.textSecondary,
+};
+
+// Tema escuro ainda não existe (spec: "tema escuro futuro"); as duas chaves usam o claro.
 export const Colors = {
-  light: {
-    text: '#000000',
-    background: '#ffffff',
-    backgroundElement: '#F0F0F3',
-    backgroundSelected: '#E0E1E6',
-    textSecondary: '#60646C',
-  },
-  dark: {
-    text: '#ffffff',
-    background: '#000000',
-    backgroundElement: '#212225',
-    backgroundSelected: '#2E3135',
-    textSecondary: '#B0B4BA',
-  },
+  light: templateColors,
+  dark: templateColors,
 } as const;
 
-export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
+export type ThemeColor = keyof typeof templateColors;
 
 export const Fonts = Platform.select({
   ios: {
-    /** iOS `UIFontDescriptorSystemDesignDefault` */
     sans: 'system-ui',
-    /** iOS `UIFontDescriptorSystemDesignSerif` */
     serif: 'ui-serif',
-    /** iOS `UIFontDescriptorSystemDesignRounded` */
     rounded: 'ui-rounded',
-    /** iOS `UIFontDescriptorSystemDesignMonospaced` */
     mono: 'ui-monospace',
   },
   default: {
@@ -51,6 +48,7 @@ export const Fonts = Platform.select({
   },
 });
 
+// Escala própria do template (inclui 2, 32 e 64px, fora da escala da spec); some com o template.
 export const Spacing = {
   half: 2,
   one: 4,
@@ -62,4 +60,4 @@ export const Spacing = {
 } as const;
 
 export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
-export const MaxContentWidth = 800;
+export const MaxContentWidth = maxContentWidth;

@@ -4,6 +4,14 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
 ## [Não lançado]
 
+### Etapa 01 — Design tokens do tema (14/12/2026)
+
+- `src/theme`: cores (`colors.ts`), tipografia (`typography.ts`, fonte do sistema por plataforma em `font-family*.ts`), espaçamento, raios, alvo de toque e breakpoints (`layout.ts`), cálculo de contraste WCAG (`contrast.ts`) e o objeto `theme` (`index.ts`).
+- Paleta da spec com nomes semânticos (`action`, `error`, `warning`...). Neutros complementares propostos nesta implementação: `#4A5E58` (texto secundário), `#6B7F79` (borda de campo), `#E3ECE8`, `#EDF2EF` e `#C9D6D0` (superfícies e divisórias).
+- Contraste WCAG AA comprovado em testes: texto >= 4,5 e bordas/foco >= 3 em todos os pares usados. O destaque `#34D399` dá 1,8 sobre o fundo claro (reprovado até para ícones), então só é usado sobre o verde escuro (7,6); um teste garante essa regra.
+- Estrutura pronta para o tema escuro futuro (`themes.dark` entra em `colors.ts`); por enquanto o app usa só o claro.
+- Nenhuma cor fixa fora de `src/theme`: o template passa a usar os tokens por meio de `src/constants/theme.ts` (adaptador temporário, removido no card #19), e a fonte web passa a ser a do sistema.
+
 ### Etapa 01 — CI no GitHub Actions (14/12/2026)
 
 - Workflow `.github/workflows/ci.yml`: em todo PR e push para `homolog` e `main`, sem secrets e com permissão só de leitura, roda dois checks em paralelo:

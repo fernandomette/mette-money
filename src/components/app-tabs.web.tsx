@@ -33,7 +33,9 @@ export default function AppTabs() {
   );
 }
 
-export function TabButton({ children, isFocused, ...props }: TabTriggerSlotProps) {
+export function TabButton({ children, isFocused, ...slotProps }: TabTriggerSlotProps) {
+  // O `ref` recebido é tipado para View e não é aceito pelo Pressable; o botão não precisa dele.
+  const { ref: _ref, ...props } = slotProps;
   return (
     <Pressable {...props} style={({ pressed }) => pressed && styles.pressed}>
       <ThemedView

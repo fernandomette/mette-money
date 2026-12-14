@@ -73,7 +73,7 @@ npm ci
 git config core.hooksPath .githooks
 ```
 
-A partir daí, todo `git commit` e todo `git push` executam `scripts/check-secrets.mjs` (o push também roda os testes) e são bloqueados se houver `.env`, planilhas, dumps, chaves ou tokens. Vulnerabilidades: ver [SECURITY.md](SECURITY.md).
+A partir daí, todo `git commit` e todo `git push` executam `scripts/check-secrets.mjs` (o push também roda a checagem de tipos e os testes) e são bloqueados se houver `.env`, planilhas, dumps, chaves ou tokens. Vulnerabilidades: ver [SECURITY.md](SECURITY.md).
 
 ### 3. Criar o arquivo de configuração local
 
@@ -110,9 +110,10 @@ Abra o endereço exibido (normalmente `http://localhost:8081`).
 | Script | O que faz |
 |---|---|
 | `npm run web` | Expo Web em `localhost` |
-| `npm run lint` | ESLint (Expo) |
-| `npm run typecheck` | Checagem de tipos TypeScript |
+| `npm run lint` | ESLint com as regras do Expo (`eslint.config.js`) |
+| `npm run typecheck` | Checagem de tipos TypeScript (modo estrito) |
 | `npm test` | Testes (Vitest) |
+| `npm run check` | Roda `lint`, `typecheck` e `test` em sequência; use antes de abrir um PR |
 | `npm run check:secrets` | Procura arquivos/segredos proibidos antes de commitar |
 
 ## Rotina diária

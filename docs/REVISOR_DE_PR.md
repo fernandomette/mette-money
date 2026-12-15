@@ -11,7 +11,7 @@ Este roteiro é usado pela revisão automática (`.github/workflows/revisao-pr.y
 
 - **Quando roda:** PR aberto, reaberto, com commits novos ou que saiu de rascunho. Releases `homolog -> main` e sincronizações `main -> homolog` ficam de fora. Para pedir de novo, comente `@claude revise` no PR (só o dono do repositório consegue disparar).
 - **O que faz:** roda as checagens automáticas da Etapa 3, segue as Etapas 1 a 10, comenta nas linhas do código com o ID do item e publica um resumo com o veredito.
-- **O que não faz:** não aprova, não faz merge, não roda Supabase local nem teste manual. Esses itens aparecem no resumo como "REVISAR (humano)".
+- **O que não faz:** não corrige código (só aponta o problema e sugere), não aprova, não faz merge, não roda Supabase local nem teste manual. Esses itens aparecem no resumo como "REVISAR (humano)".
 
 Mudou um critério? Altere este arquivo no repositório: a próxima revisão já usa a versão nova.
 
@@ -93,7 +93,7 @@ Objetivo: tudo o que a máquina consegue provar já está verde. Revisor **não*
 
 | ID | Verificação | Tipo | Severidade | Como verificar |
 |---|---|---|---|---|
-| E3.01 | Todos os checks do GitHub passaram | AUTO | BLOQUEANTE | `gh pr checks $PR -R $REPO` |
+| E3.01 | Todos os checks do GitHub passaram, em especial o CI "Lint, tipos e testes" (`ci.yml`); o próprio check `revisar` não conta | AUTO | BLOQUEANTE | `gh pr checks $PR -R $REPO` |
 | E3.02 | Rodar localmente na branch do PR: `npm ci` sem erro | AUTO | BLOQUEANTE | `gh pr checkout $PR -R $REPO` e `npm ci` |
 | E3.03 | Lint sem erros | AUTO | BLOQUEANTE | `npm run lint` |
 | E3.04 | Typecheck sem erros | AUTO | BLOQUEANTE | `npm run typecheck` |

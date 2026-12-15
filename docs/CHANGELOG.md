@@ -4,6 +4,31 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
 ## [Não lançado]
 
+### Etapa 01 — CI no GitHub Actions (14/12/2026)
+
+- Workflow `.github/workflows/ci.yml`: em todo PR e push para `homolog` e `main`, sem secrets e com permissão só de leitura, roda dois checks em paralelo:
+  - "Lint, tipos e testes": `npm ci`, verificador de segredos, `lint`, `typecheck` e testes unitários (Vitest).
+  - "Testes E2E (Playwright)": gera o build web de produção (`expo export` + `expo serve`) e testa no Chromium, em celular (Pixel 7) e desktop. Relatório guardado como artifact quando falha.
+- Playwright (`@playwright/test`, dev), `playwright.config.ts`, testes iniciais em `e2e/` (abrir sem erros, navegar por clique e por teclado) e script `npm run test:e2e`. Os testes do template serão substituídos no card da navegação principal (#16).
+- Decisão: CI acrescentado ao roadmap (Etapa 01 no app; na Etapa 02, CI da API com Supabase local antes das migrations). Roda em máquina temporária do GitHub, só com dados fictícios; não conflita com a fase somente local.
+- README: passo do CI no fluxo de Pull Request.
+- Pendente (configuração da conta): marcar os dois checks como obrigatórios nos rulesets "Proteger homolog" e "Proteger main".
+
+### Etapa 01 — TypeScript estrito, ESLint e scripts de qualidade (14/12/2026)
+
+- `tsconfig.json`: `noUncheckedIndexedAccess` ativado (além de `strict`); acesso como `lista[i]` passa a ser tratado como possivelmente `undefined`.
+- ESLint 9 com `eslint-config-expo` (dependências de desenvolvimento) e `eslint.config.js`; `npm run lint` roda sem perguntas.
+- `src/expo-types.d.ts` versionado, para `npm run typecheck` funcionar num clone novo (o `expo-env.d.ts` só é gerado pelo `expo start` e fica fora do Git).
+- Corrigidos o erro de tipo do template em `src/components/app-tabs.web.tsx` (o `ref` do slot continua repassado ao `Pressable`, com cast explícito) e o erro de lint em `src/hooks/use-color-scheme.web.ts` (agora com `useSyncExternalStore`).
+- Novo script `npm run check` (lint + typecheck + testes). Hook `pre-push` passa a bloquear push com erro de tipo.
+
+### Ajustes na revisão automática de PR (14/12/2026)
+
+- Lint passa a rodar quando o repositório tem só um dos formatos de configuração do ESLint (antes era dado como "não rodou").
+- Comentários comuns no PR não cancelam mais uma revisão em andamento; só um push novo cancela.
+- Comentários da revisão citam sempre o ID exato do roteiro; o resumo das checagens aparece também no log.
+- O revisor só comenta: edição, commit e push ficam bloqueados e a API do GitHub é usada só para leitura.
+
 ### Revisão automática de PR (14/12/2026)
 
 - Roteiro de revisão do tech lead em `docs/REVISOR_DE_PR.md`: etapas, IDs, tipo e severidade de cada verificação.
@@ -14,6 +39,12 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
 - `.env.local` substituído por um único `.env`, organizado por seções e criado a partir do `.env.example`. Mesmo padrão do `mette-money-api`.
 - README, SECURITY.md, roadmap e plano atualizados.
+- Branches mescladas passam a ser apagadas automaticamente nos dois repositórios (*Automatically delete head branches*); `main` e `homolog` são preservadas pelos rulesets.
+- Label `Release` criada nos dois repositórios para os PRs `homolog -> main`.
+
+## [Release 14/12/2026] - PR #44 (homolog -> main)
+
+Primeiro release pelo fluxo `homolog -> main`. A branch `homolog` permaneceu após o merge, confirmando a proteção contra exclusão. Issues entregues: #6 e #7.
 
 ### Separação em dois repositórios e branch homolog (14/12/2026)
 

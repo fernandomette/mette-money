@@ -73,7 +73,7 @@ npm ci
 git config core.hooksPath .githooks
 ```
 
-A partir daí, todo `git commit` e todo `git push` executam `scripts/check-secrets.mjs` (o push também roda os testes) e são bloqueados se houver `.env`, planilhas, dumps, chaves ou tokens. Vulnerabilidades: ver [SECURITY.md](SECURITY.md).
+A partir daí, todo `git commit` e todo `git push` executam `scripts/check-secrets.mjs` (o push também roda a checagem de tipos e os testes) e são bloqueados se houver `.env`, planilhas, dumps, chaves ou tokens. Vulnerabilidades: ver [SECURITY.md](SECURITY.md).
 
 ### 3. Criar o arquivo de configuração local
 
@@ -110,9 +110,11 @@ Abra o endereço exibido (normalmente `http://localhost:8081`).
 | Script | O que faz |
 |---|---|
 | `npm run web` | Expo Web em `localhost` |
-| `npm run lint` | ESLint (Expo) |
-| `npm run typecheck` | Checagem de tipos TypeScript |
-| `npm test` | Testes (Vitest) |
+| `npm run lint` | ESLint com as regras do Expo (`eslint.config.js`) |
+| `npm run typecheck` | Checagem de tipos TypeScript (modo estrito) |
+| `npm test` | Testes unitários (Vitest), em `tests/` e `src/` |
+| `npm run test:e2e` | Testes ponta a ponta (Playwright), em `e2e/`: gera o build web, abre no Chromium e testa em celular e desktop. Na primeira vez, instale o navegador com `npx playwright install chromium` |
+| `npm run check` | Roda `lint`, `typecheck` e `test` em sequência; use antes de abrir um PR |
 | `npm run check:secrets` | Procura arquivos/segredos proibidos antes de commitar |
 
 ## Rotina diária
@@ -163,9 +165,10 @@ Duas branches permanentes, ambas protegidas por rulesets (*Settings → Rules �
    git push -u origin feat/nome-da-tarefa
    gh pr create --base homolog --fill
    ```
-4. **Revisão no GitHub** (aba *Pull requests* → *Files changed*): ler cada arquivo, conferir o checklist de segurança abaixo e comentar o que precisar mudar.
-5. Aprovado: botão **Merge pull request** (ou *Squash and merge*) → *Confirm*. A branch da tarefa é apagada automaticamente (*Settings → General → Automatically delete head branches*); o histórico continua no PR. `main` e `homolog` nunca são apagadas, porque os rulesets bloqueiam a exclusão.
-6. Voltar para a `homolog` atualizada:
+4. **CI automático:** o workflow `.github/workflows/ci.yml` roda no GitHub dois checks: **"Lint, tipos e testes"** (verificador de segredos, `lint`, `typecheck` e testes unitários) e **"Testes E2E (Playwright)"** (o app aberto no navegador, em celular e desktop). Vermelho bloqueia o merge quando os checks estão marcados como obrigatórios nos rulesets. Para ver o erro: no PR, *Checks* → clicar no passo que falhou; no E2E, o relatório com prints fica em *Artifacts* da execução.
+5. **Revisão no GitHub** (aba *Pull requests* → *Files changed*): ler cada arquivo, conferir o checklist de segurança abaixo e comentar o que precisar mudar.
+6. Aprovado: botão **Merge pull request** (ou *Squash and merge*) → *Confirm*. A branch da tarefa é apagada automaticamente (*Settings → General → Automatically delete head branches*); o histórico continua no PR. `main` e `homolog` nunca são apagadas, porque os rulesets bloqueiam a exclusão.
+7. Voltar para a `homolog` atualizada:
    ```bash
    git switch homolog
    git pull

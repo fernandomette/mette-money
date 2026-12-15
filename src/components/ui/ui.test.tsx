@@ -148,6 +148,12 @@ describe('Select: teclado e erro', () => {
     expect(trigger).toHaveFocus();
     expect(trigger).toHaveAttribute('aria-expanded', 'false');
 
+    // Esc logo depois de abrir, com o foco ainda no botão, também fecha.
+    await user.keyboard('{Enter}');
+    expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    await user.keyboard('{Escape}');
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+
     await user.keyboard('{Enter}');
     screen.getByRole('radio', { name: 'Banco B' }).focus();
     await user.keyboard('{Enter}');

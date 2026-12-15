@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type ComponentRef } from 'react';
+import { useEffect, useId, useRef, useState, type ComponentRef } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { minTouchTarget, radius, spacing, textStyles } from '@/theme';
@@ -42,10 +42,19 @@ export function Select<T extends string>({
   const selected = options.find((option) => option.value === value);
 
   // Fecha a lista e devolve o foco ao botão, para o teclado não "se perder" na página.
+  // O foco é devolvido depois que a tela atualiza (useEffect): pedir na hora, enquanto a
+  // opção focada ainda está saindo da tela, às vezes era ignorado pelo navegador.
+  const refocusTrigger = useRef(false);
   const close = () => {
+    refocusTrigger.current = true;
     setOpen(false);
-    triggerRef.current?.focus();
   };
+  useEffect(() => {
+    if (!open && refocusTrigger.current) {
+      refocusTrigger.current = false;
+      triggerRef.current?.focus();
+    }
+  }, [open]);
 
   return (
     <View style={styles.container}>
@@ -60,6 +69,13 @@ export function Select<T extends string>({
         aria-disabled={disabled}
         disabled={disabled}
         onPress={() => setOpen((current) => !current)}
+        // Esc com a lista aberta e o foco ainda no botão (logo depois de abrir) também fecha.
+        onKeyDown={(event) => {
+          if (open && event.nativeEvent.key === 'Escape') {
+            event.preventDefault();
+            setOpen(false);
+          }
+        }}
         {...trigger.focusHandlers}
         style={[
           styles.trigger,

@@ -1,12 +1,15 @@
 // Regra do projeto: todo teste roda e passa. Nada de teste pulado ou isolado.
-// Procura `.skip(`, `.only(`, `.todo(`, `.fixme(`, `xit(`, `xdescribe(` e `xtest(` nos arquivos
+// Procura `.skip`, `.only`, `.todo`, `.fixme`, `.skipIf`, `.runIf`, `xit(`, `xdescribe(` e `xtest(` nos arquivos
 // de teste (Vitest e Playwright) e falha se encontrar. Roda no `npm run check` e no CI.
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 
 const roots = ['src', 'tests', 'e2e'];
 const testFile = /\.(test|spec)\.(ts|tsx|js|mjs)$/;
-const forbidden = /\b(?:(?:it|test|describe|suite)\.(?:skip|only|todo|fixme)|xit|xdescribe|xtest)\s*\(/;
+// Pega também as formas encadeadas e condicionais: `it.concurrent.skip(`, `test.describe.only(`,
+// `it.skipIf(cond)(`, `describe.runIf(cond)(` e o `test.skip()` do Playwright dentro do teste.
+const forbidden =
+  /\b(?:it|test|describe|suite|bench)(?:\.\w+)*\.(?:skip|only|todo|fixme|skipIf|runIf)\b|\b(?:xit|xdescribe|xtest)\s*\(/;
 
 async function* walk(dir) {
   let entries;

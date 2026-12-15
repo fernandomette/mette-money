@@ -120,6 +120,8 @@ export function ScreenState({ kind, title, message, action, secondaryAction, tes
   return (
     <View
       role={defaults.role}
+      // Na web, o `role` já basta para o anúncio. No Android, o React Native converte o `aria-live`
+      // em `accessibilityLiveRegion`; sem ele, o TalkBack não anuncia a troca de estado.
       aria-live={defaults.role === 'alert' ? 'assertive' : 'polite'}
       aria-busy={isLoading}
       testID={testID}

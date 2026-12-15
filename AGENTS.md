@@ -23,7 +23,8 @@ Branches permanentes: `main` (produção) e `homolog` (homologação). Ambas pro
 - **Normal** (labels Feature, Fix, Documentation): branch a partir da `homolog`, PR para a `homolog`.
 - **Urgente** (labels HotFix, HotFeature): branch a partir da `main`, PR para a `main`; depois PR `main -> homolog` para sincronizar.
 - **Release**: PR `homolog -> main`, periódico, com a lista do que entra.
-- Prefixos de branch: `feat/`, `fix/`, `hotfix/`, `docs/`, `chore/`, `test/`.
+- Prefixos de branch: `feat/`, `fix/`, `hotfix/`, `docs/`, `chore/`, `test/`, `refactor/`.
+- **Título do PR** (conferido pelo check "Título no padrão"): `<tipo>: Etapa XX - Card #N / <título>`, ex.: `feat: Etapa 01 - Card #10 / componentes base de interface`. Release: `release: Homolog -> Main`. Sincronização: `sync: Main -> Homolog`. Sem card (ex.: HotFix urgente): `fix|test|refactor|chore|docs|ci: <título>`; `feat` sempre tem card. Tipos: `feat`, `fix`, `docs`, `chore`, `ci`, `test`, `refactor`. Fonte da regra: `.github/workflows/titulo-pr.yml` (se mudar, mude lá primeiro).
 - Ao terminar: `git push -u origin <branch>` e `gh pr create --base <homolog|main>`, descrição em português (o que mudou, por quê, como testar, checklist de segurança), referenciando a issue do quadro.
 - **Nunca** fazer merge do PR: o responsável revisa e faz o merge.
 - Tags de etapa e de versão somente depois do merge na `main`.

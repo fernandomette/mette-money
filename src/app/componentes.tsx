@@ -6,15 +6,20 @@
 import { useState } from 'react';
 import { Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { z } from 'zod';
 
 import {
+  AlertBanner,
   Button,
+  ConfirmDialog,
+  FormErrorSummary,
   ListItem,
   Panel,
   SectionHeader,
   Select,
   StatusBadge,
   TextField,
+  useZodForm,
 } from '@/components/ui';
 import { maxContentWidth, spacing, textStyles } from '@/theme';
 import { useThemeColors } from '@/theme/use-theme-colors';
@@ -26,11 +31,27 @@ const kinds = [
 
 type Kind = (typeof kinds)[number]['value'];
 
+// Exemplo de schema de formulário: o valor digitado em reais vira centavos inteiros.
+const expenseSchema = z.object({
+  descricao: z.string().trim().min(1, 'Informe a descrição.'),
+  valor: z
+    .string()
+    .regex(/^\d+(,\d{2})?$/, 'Informe o valor no formato 12,50.')
+    .transform((text) => {
+      const [reais = '0', centavos = '00'] = text.split(',');
+      return Number(reais) * 100 + Number(centavos);
+    }),
+});
+
 export default function ComponentsShowcase() {
   const colors = useThemeColors();
   const [email, setEmail] = useState('');
   const [kind, setKind] = useState<Kind | null>(null);
   const [lastAction, setLastAction] = useState('nenhuma');
+  const expense = useZodForm(expenseSchema, { descricao: '', valor: '' });
+  const [saved, setSaved] = useState<string | null>(null);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [infoOpen, setInfoOpen] = useState(true);
   const insets = useSafeAreaInsets();
   // Espaço para a barra de abas do template: no topo na web, embaixo no celular.
   const tabBarSpace = { top: Platform.OS === 'web' ? 72 : 0, bottom: Platform.OS === 'web' ? 0 : 80 };
@@ -121,6 +142,72 @@ export default function ComponentsShowcase() {
           <StatusBadge tone="error" label="Atrasado" />
           <StatusBadge tone="neutral" label="Rascunho" />
         </View>
+
+        <SectionHeader title="Alertas" />
+        <View style={styles.stack}>
+          {infoOpen ? (
+            <AlertBanner
+              tone="info"
+              title="Conciliação pendente"
+              message="3 lançamentos do cartão aguardam revisão."
+              onDismiss={() => setInfoOpen(false)}
+            />
+          ) : null}
+          <AlertBanner tone="success" title="Fatura paga" message="Cartão Azul, dezembro." />
+          <AlertBanner tone="warning" title="Conta vence amanhã" message="Energia, R$ 180,00." />
+          <AlertBanner tone="error" title="Não foi possível salvar" message="Tente de novo em instantes." />
+        </View>
+
+        <SectionHeader title="Formulário com validação" />
+        <View style={styles.stack}>
+          <TextField
+            label="Descrição"
+            value={expense.values.descricao}
+            error={expense.errors.descricao}
+            onChangeText={(text) => expense.setValue('descricao', text)}
+          />
+          <TextField
+            label="Valor (R$)"
+            value={expense.values.valor}
+            error={expense.errors.valor}
+            hint="Exemplo: 180,00"
+            keyboardType="decimal-pad"
+            onChangeText={(text) => expense.setValue('valor', text)}
+          />
+          <FormErrorSummary
+            messages={expense.errorList.map((error) => error.message)}
+            submitCount={expense.submitCount}
+          />
+          {saved ? <AlertBanner tone="success" title="Lançamento salvo" message={saved} /> : null}
+          <View style={styles.row}>
+            <Button
+              label="Salvar despesa"
+              onPress={expense.handleSubmit((data) => {
+                setSaved(`${data.descricao}: ${data.valor} centavos.`);
+                expense.reset();
+              })}
+            />
+          </View>
+        </View>
+
+        <SectionHeader title="Confirmação" />
+        <View style={styles.row}>
+          <Button label="Excluir lançamento" variant="danger" onPress={() => setConfirmOpen(true)} />
+        </View>
+        <ConfirmDialog
+          visible={confirmOpen}
+          title="Excluir o lançamento Energia?"
+          message="O lançamento sai de dezembro. Isso não pode ser desfeito."
+          confirmLabel="Excluir"
+          onConfirm={() => {
+            setConfirmOpen(false);
+            setLastAction('Excluir lançamento (confirmado)');
+          }}
+          onCancel={() => {
+            setConfirmOpen(false);
+            setLastAction('Excluir lançamento (cancelado)');
+          }}
+        />
       </View>
     </ScrollView>
   );

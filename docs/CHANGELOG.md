@@ -11,8 +11,18 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 - `src/components/ui/confirm-dialog.tsx`: diálogo modal de confirmação para ações irreversíveis (`dialog` + `aria-modal`, nome = título, descrição = mensagem). Foco inicial em **Cancelar**, Tab preso no diálogo, Escape (web) e Voltar (Android) cancelam, foco volta para quem abriu. Botão de confirmar em cor de perigo e com o verbo da ação; estado "carregando" bloqueia Cancelar.
 - `src/components/ui/alert-banner.tsx`: alerta de informação, sucesso, aviso e erro. Tom sempre em texto ("Erro:", "Atenção:"...) e símbolo, além da cor e da faixa lateral; erro e aviso com `role="alert"`, informação e sucesso com `role="status"`; botão opcional "Fechar alerta: <título>" com 44px e foco visível.
 - Vitrine `/componentes`: seções Alertas, Formulário com validação e Confirmação.
-- Testes: `src/components/ui/forms.test.tsx` (20 testes de teclado e leitor de tela, jsdom) e `e2e/formularios.spec.ts` (resumo de erros, Escape devolvendo o foco e confirmação no navegador).
+- Testes: `src/components/ui/forms.test.tsx` (20 testes de teclado e leitor de tela, jsdom) e `e2e/formularios.spec.ts` (resumo de erros, Escape devolvendo o foco e confirmação no navegador, em celular e desktop, sem teste pulado).
 - Empilhado no card #10 (componentes base): o PR parte da branch `feat/componentes-base`.
+
+### Etapa 01 — Componentes base de interface (14/12/2026)
+
+- `src/components/ui`: `Button` (primário, secundário, perigo; desabilitado e carregando), `TextField` (rótulo, dica e erro em texto ligado ao campo por `aria-describedby`), `Select` (opções como `radio`, escolhida marcada com ✓, espaço e Enter pelo teclado), `Panel`, `ListItem` (vira botão com `onPress` e anuncia nome, detalhe, status e valor), `SectionHeader` (título com nível) e `StatusBadge` (sempre com texto e símbolo, não só cor).
+- Acessibilidade: alvos de toque >= 44px, contorno de foco de 2px na cor `focus` (`useFocusRing`), navegação por teclado e rótulos para leitor de tela.
+- `useThemeColors()` em `src/theme`: ponto único para os componentes lerem as cores; quando o tema escuro entrar, só ele muda.
+- Testes de renderização com Testing Library sobre react-native-web em jsdom (`// @vitest-environment jsdom`); o Vitest agora aceita `*.test.tsx`. Dependências de desenvolvimento: `jsdom`, `@testing-library/react`, `@testing-library/user-event` e `@testing-library/jest-dom`.
+- Vitrine em `/componentes` (aba "Componentes" do template, sai no #19) e teste E2E dela em celular e desktop.
+- `Select`: Esc fecha a lista e o foco volta ao botão (também depois de escolher); erro ligado ao botão por `aria-invalid` e `aria-describedby`. Regiões vivas do `TextField` e do `Select` ficam sempre montadas, para o leitor de tela anunciar o erro ao aparecer.
+- Nenhum teste pulado: os testes de teclado passam a rodar também no celular, e o novo `npm run check:no-skip` (`scripts/check-no-skip.mjs`, no `npm run check` e no CI) falha se houver `.skip`, `.only`, `.todo` ou `fixme` em testes.
 
 ### Etapa 01 — Design tokens do tema (14/12/2026)
 

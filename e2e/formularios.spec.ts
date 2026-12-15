@@ -20,8 +20,8 @@ test('envio inválido mostra o resumo de erros e marca os campos', async ({ page
   );
 });
 
-test('ação irreversível pede confirmação; Escape cancela e devolve o foco', async ({ page, isMobile }) => {
-  test.skip(isMobile, 'Teclado físico só faz sentido no desktop.');
+// Roda também no celular: há quem use teclado físico/Bluetooth no telefone.
+test('ação irreversível pede confirmação; Escape cancela e devolve o foco', async ({ page }) => {
   await page.goto('/componentes');
 
   const abrir = page.getByRole('button', { name: 'Excluir lançamento' });

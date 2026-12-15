@@ -93,7 +93,8 @@ describe('useZodForm + FormErrorSummary', () => {
     // O erro do campo fica ligado a ele: o leitor de tela lê a mensagem ao focar o campo.
     const message = screen.getByText('Erro: Informe a descrição.');
     expect(descricao.getAttribute('aria-describedby')).toBe(message.id);
-    expect(message).toHaveAttribute('aria-live', 'polite');
+    // A mensagem nasce dentro de uma região viva já montada: o leitor de tela anuncia o erro.
+    expect(message.closest('[aria-live="polite"]')).not.toBeNull();
   });
 
   it('depois do envio, o erro some assim que o campo é corrigido', async () => {

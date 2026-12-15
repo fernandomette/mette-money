@@ -33,10 +33,18 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@mdx-js/mdx": "^3.1.1",
     "@playwright/test": "^1.66.0",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
     "@types/react": "~19.3.0",
     "eslint": "^9.39.5",
     "eslint-config-expo": "~58.0.4",
+    "jsdom": "^31.3.0",
+    "mermaid": "^12.4.1",
+    "remark-frontmatter": "^5.0.0",
+    "remark-gfm": "^4.0.1",
     "typescript": "~6.0.3",
     "vitest": "^5.1.2"
   },
@@ -51,7 +59,9 @@
     "test:e2e": "playwright test",
     "web": "expo start --web --localhost",
     "check:secrets": "node scripts/check-secrets.mjs",
-    "check": "npm run lint && npm run typecheck && npm test"
+    "check": "npm run check:no-skip && npm run lint && npm run typecheck && npm test",
+    "docs": "node scripts/docs-server.mjs",
+    "check:no-skip": "node scripts/check-no-skip.mjs"
   },
   "private": true,
   "engines": {

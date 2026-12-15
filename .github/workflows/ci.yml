@@ -54,6 +54,9 @@ jobs:
       - name: Verificar segredos
         run: npm run check:secrets
 
+      - name: Nenhum teste pulado (skip/only/todo)
+        run: npm run check:no-skip
+
       - name: Lint (ESLint)
         run: npm run lint
 

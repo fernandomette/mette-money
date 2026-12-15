@@ -4,6 +4,65 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
 ## [Não lançado]
 
+### Etapa 01 — Estados de tela padronizados (14/12/2026)
+
+- `src/components/ui/screen-state.tsx`: componente `ScreenState` com os sete estados da spec (seção 10): carregando, vazio, erro, sem conexão, conflito de versão, sem acesso e sucesso. Cada estado tem título e texto padrão em português (trocáveis por tela), símbolo decorativo além da cor e ações opcionais (principal e de apoio) com o `Button`. O título usa o `SectionHeader`.
+- Leitor de tela: erro, sem conexão, conflito e sem acesso usam `role="alert"` (anúncio imediato); carregando, vazio e sucesso usam `role="status"` (anúncio educado); carregando marca `aria-busy`.
+- `src/components/ui/screen-state-gate.tsx`: `ScreenStateGate` e a função pura `resolveScreenStatus` aplicam a regra "nunca exibir dados de ambiente anterior durante carregamento". O conteúdo só é montado quando os dados estão prontos e pertencem ao ambiente atual; senão aparece o estado (dados de outro ambiente viram "Carregando"). Prepara o teste T28.
+- Testes de renderização (Vitest + Testing Library, jsdom) para cada estado, ações por clique e teclado e a troca de ambiente.
+- Vitrine `/componentes`: seção "Estados de tela", com seletor de estado e de ambiente, só com dados fictícios. E2E (`e2e/estados-de-tela.spec.ts`, celular e desktop): cada estado com o papel certo, troca de ambiente sem dados antigos na tela e ação pelo teclado.
+
+### Etapa 01 — Componentes de formulário, confirmação e alertas (14/12/2026)
+
+- `src/components/ui/use-zod-form.ts`: hook `useZodForm(schema, valoresIniciais)`. Valida com Zod no envio (não a cada tecla) e, depois do primeiro envio, revalida a cada alteração para o erro sumir quando corrigido. Entrega os dados já convertidos pelo schema (ex.: "180,50" vira 18050 centavos). Um erro por campo; erro de `refine` sem campo vai para o resumo.
+- `src/components/ui/form-error-summary.tsx`: resumo "Corrija N campos" com `role="alert"`, recriado a cada envio com erro para o leitor de tela anunciar de novo. Cada campo continua mostrando o próprio erro no `TextField` (`aria-invalid` + `aria-describedby`).
+- `src/components/ui/confirm-dialog.tsx`: diálogo modal de confirmação para ações irreversíveis (`dialog` + `aria-modal`, nome = título, descrição = mensagem). Foco inicial em **Cancelar**, Tab preso no diálogo, Escape (web) e Voltar (Android) cancelam (exceto durante o carregamento), foco volta para quem abriu. Botão de confirmar em cor de perigo e com o verbo da ação; estado "carregando" bloqueia Cancelar.
+- `src/components/ui/alert-banner.tsx`: alerta de informação, sucesso, aviso e erro. Tom sempre em texto ("Erro:", "Atenção:"...) e símbolo, além da cor e da faixa lateral; erro e aviso com `role="alert"`, informação e sucesso com `role="status"`; botão opcional "Fechar alerta: <título>" com 44px e foco visível.
+- Vitrine `/componentes`: seções Alertas, Formulário com validação e Confirmação. O exemplo de formulário lê o valor com `parseMoney` (card #11) e guarda `Money` em centavos (`bigint`).
+- Testes: `src/components/ui/forms.test.tsx` (24 testes de teclado e leitor de tela, jsdom) e `e2e/formularios.spec.ts` (resumo de erros, Escape devolvendo o foco e confirmação no navegador, em celular e desktop, sem teste pulado).
+
+### Título das releases (15/12/2026)
+
+- O check "Título no padrão" passa a aceitar `Homolog -> Main` (sem o prefixo `release:`) como título das releases.
+- Padrão da descrição da release registrado no `AGENTS.md` e no README: um item por PR que entra (título, resumo e labels), e o PR leva as labels de todos esses PRs mais `Release`.
+
+### Padrão de título dos PRs (14/12/2026)
+
+- Novo workflow `.github/workflows/titulo-pr.yml` (check "Título no padrão"): confere se o título do PR segue `<tipo>: Etapa XX - Card #N / <título>`, `release: Homolog -> Main`, `sync: Main -> Homolog` ou `fix|test|refactor|chore|docs|ci: <título>` (trabalho sem card; `feat` sempre tem card).
+- Padrão registrado no `AGENTS.md`, no modelo de PR e no README.
+
+### Etapa 01 — Dinheiro em centavos e campo de moeda (14/12/2026)
+
+- `src/domain/money`: tipo `Money` (`amount` em centavos como `bigint` + moeda obrigatória `BRL`, `USD` ou `EUR`). Funções `money`, `zero`, `fromMinorUnits`, `toMinorUnitsString`, `add`, `subtract`, `sum`, `negate`, `compare`, `equals`, `isZero`, `isNegative`, `parseMoney`, `formatMoney` e `formatAmount`.
+- Moedas diferentes nunca se somam, subtraem ou comparam (`CurrencyMismatchError`). Faixa limitada a ±9.007.199.254.740.991 centavos (`MAX_AMOUNT`), o maior inteiro que o JSON transporta sem perder dígitos; fora dela, `MoneyRangeError` em vez de truncar.
+- Leitura de texto no padrão brasileiro ("1.234,56", "R$ -0,05") com arredondamento determinístico: mais de duas casas vão para o centavo mais próximo, empate para longe do zero ("0,005" -> 1 centavo; "-0,005" -> -1). Formatação pt-BR feita só com inteiros e texto ("R$ 1.234,56", "-US$ 0,05"), igual ao `Intl` mas sem depender de suporte a `bigint` no celular.
+- `CurrencyField` em `src/components/ui`: reutiliza o `TextField`; os dígitos entram pela direita (1 -> R$ 0,01) e viram centavos direto com `BigInt`, nunca `parseFloat`. Negativo opcional (`allowNegative`). Um `value` em moeda diferente da `currency` do campo é tratado como vazio, para não trocar a moeda sem aviso.
+- ESLint barra `parseFloat`, `parseInt`, `Math.*`, `Number(...)`, `toFixed` e `toLocaleString` no módulo de dinheiro e no campo de moeda.
+- Vitrine `/componentes`: seção "Dinheiro" com escolha de moeda e campo de valor (trocar a moeda limpa o valor). Testes unitários (arredondamento, negativos, limites, moedas diferentes, campo) e E2E `e2e/dinheiro.spec.ts`.
+
+### Etapa 01 — Componentes base de interface (14/12/2026)
+
+- `src/components/ui`: `Button` (primário, secundário, perigo; desabilitado e carregando), `TextField` (rótulo, dica e erro em texto ligado ao campo por `aria-describedby`), `Select` (opções como `radio`, escolhida marcada com ✓, espaço e Enter pelo teclado), `Panel`, `ListItem` (vira botão com `onPress` e anuncia nome, detalhe, status e valor), `SectionHeader` (título com nível) e `StatusBadge` (sempre com texto e símbolo, não só cor).
+- Acessibilidade: alvos de toque >= 44px, contorno de foco de 2px na cor `focus` (`useFocusRing`), navegação por teclado e rótulos para leitor de tela.
+- `useThemeColors()` em `src/theme`: ponto único para os componentes lerem as cores; quando o tema escuro entrar, só ele muda.
+- Testes de renderização com Testing Library sobre react-native-web em jsdom (`// @vitest-environment jsdom`); o Vitest agora aceita `*.test.tsx`. Dependências de desenvolvimento: `jsdom`, `@testing-library/react`, `@testing-library/user-event` e `@testing-library/jest-dom`.
+- Vitrine em `/componentes` (aba "Componentes" do template, sai no #19) e teste E2E dela em celular e desktop.
+- `Select`: Esc fecha a lista e o foco volta ao botão (também depois de escolher); erro ligado ao botão por `aria-invalid` e `aria-describedby`. Regiões vivas do `TextField` e do `Select` ficam sempre montadas, para o leitor de tela anunciar o erro ao aparecer.
+- Nenhum teste pulado: os testes de teclado passam a rodar também no celular, e o novo `npm run check:no-skip` (`scripts/check-no-skip.mjs`, no `npm run check` e no CI) falha se houver `.skip`, `.only`, `.todo` ou `fixme` em testes.
+
+### Etapa 01 — Design tokens do tema (14/12/2026)
+
+- `src/theme`: cores (`colors.ts`), tipografia (`typography.ts`, fonte do sistema por plataforma em `font-family*.ts`), espaçamento, raios, alvo de toque e breakpoints (`layout.ts`), cálculo de contraste WCAG (`contrast.ts`) e o objeto `theme` (`index.ts`).
+- Paleta da spec com nomes semânticos (`action`, `error`, `warning`...). Neutros complementares propostos nesta implementação: `#4A5E58` (texto secundário), `#6B7F79` (borda de campo), `#E3ECE8`, `#EDF2EF` e `#C9D6D0` (superfícies e divisórias).
+- Contraste WCAG AA comprovado em testes: texto >= 4,5 e bordas/foco >= 3 em todos os pares usados. O destaque `#34D399` dá 1,8 sobre o fundo claro (reprovado até para ícones), então só é usado sobre o verde escuro (7,6); um teste garante essa regra.
+- Estrutura pronta para o tema escuro futuro (`themes.dark` entra em `colors.ts`); por enquanto o app usa só o claro.
+- Nenhuma cor fixa fora de `src/theme`: o template passa a usar os tokens por meio de `src/constants/theme.ts` (adaptador temporário, removido no card #19), e a fonte web passa a ser a do sistema.
+
+### Visualizador local dos documentos .mdx (14/12/2026)
+
+- Novo script `npm run docs` (`scripts/docs-server.mjs`): servidor local, só em `127.0.0.1:8095`, que renderiza `METTE_MONEY_PROJECT_SPEC.mdx` e `METTE_MONEY_IMPLEMENTATION_ROADMAP.mdx` com as maquetes (Screen, Panel, Stage...) e os diagramas mermaid. Relê o arquivo a cada acesso. Só abre arquivos `.mdx` da pasta `docs/`.
+- Dependências de desenvolvimento: `@mdx-js/mdx`, `remark-gfm`, `remark-frontmatter` e `mermaid`. Ferramenta de desenvolvimento, não entra no build do app.
+
 ### Etapa 01 — CI no GitHub Actions (14/12/2026)
 
 - Workflow `.github/workflows/ci.yml`: em todo PR e push para `homolog` e `main`, sem secrets e com permissão só de leitura, roda dois checks em paralelo:

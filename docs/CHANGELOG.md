@@ -10,7 +10,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 - Leitor de tela: erro, sem conexão, conflito e sem acesso usam `role="alert"` (anúncio imediato); carregando, vazio e sucesso usam `role="status"` (anúncio educado); carregando marca `aria-busy`.
 - `src/components/ui/screen-state-gate.tsx`: `ScreenStateGate` e a função pura `resolveScreenStatus` aplicam a regra "nunca exibir dados de ambiente anterior durante carregamento". O conteúdo só é montado quando os dados estão prontos e pertencem ao ambiente atual; senão aparece o estado (dados de outro ambiente viram "Carregando"). Prepara o teste T28.
 - Testes de renderização (Vitest + Testing Library, jsdom) para cada estado, ações por clique e teclado e a troca de ambiente.
-- Vitrine `/componentes`: seção "Estados de tela", com seletor de estado e de ambiente, só com dados fictícios.
+- Vitrine `/componentes`: seção "Estados de tela", com seletor de estado e de ambiente, só com dados fictícios. E2E (`e2e/estados-de-tela.spec.ts`, celular e desktop): cada estado com o papel certo, troca de ambiente sem dados antigos na tela e ação pelo teclado.
 
 ### Etapa 01 — Componentes base de interface (14/12/2026)
 

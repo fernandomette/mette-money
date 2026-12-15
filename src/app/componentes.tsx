@@ -191,7 +191,7 @@ export default function ComponentsShowcase() {
             status={showcaseStatus(stateChoice ?? 'ready', setLastAction)}
             workspaceId={workspace}
             dataWorkspaceId="familiar">
-            <Panel title="Saldo disponível" value="R$ 8.450,00" detail="Financeiro familiar · 4 contas" />
+            <Panel title="Saldo do ambiente" value="R$ 8.450,00" detail="Financeiro familiar · 4 contas" />
           </ScreenStateGate>
         </View>
       </View>

@@ -41,27 +41,31 @@ export type ZodForm<S extends FormSchema> = {
  */
 export function useZodForm<S extends FormSchema>(schema: S, initialValues: z.input<S>): ZodForm<S> {
   const [values, setValues] = useState(initialValues);
-  const [errorList, setErrorList] = useState<FormError<FieldName<S>>[]>([]);
   const [submitCount, setSubmitCount] = useState(0);
 
-  function validate(next: z.input<S>) {
-    const result = schema.safeParse(next);
-    if (result.success) return { data: result.data as z.output<S>, errors: [] };
+  function validate(current: z.input<S>) {
+    const result = schema.safeParse(current);
+    if (result.success) return { success: true as const, data: result.data };
 
-    const fields = Object.keys(next);
+    const fields = Object.keys(current);
+    const isField = (key: unknown): key is FieldName<S> => typeof key === 'string' && fields.includes(key);
     const errors: FormError<FieldName<S>>[] = [];
     for (const issue of result.error.issues) {
       const [first] = issue.path;
-      const field = typeof first === 'string' && fields.includes(first) ? (first as FieldName<S>) : undefined;
+      const field = isField(first) ? first : undefined;
       // Um erro por campo (o primeiro): uma lista de três problemas no mesmo campo só confunde.
       if (field !== undefined && errors.some((error) => error.field === field)) continue;
       errors.push({ field, message: issue.message });
     }
     // Ordem dos campos na tela, para o resumo bater com a leitura de cima para baixo.
     errors.sort((a, b) => order(fields, a.field) - order(fields, b.field));
-    return { data: undefined, errors };
+    return { success: false as const, errors };
   }
 
+  // Erros derivados dos valores atuais, não guardados à parte: antes do primeiro envio não há
+  // erro; depois dele, cada alteração revalida sozinha e o erro some assim que é corrigido.
+  const validation = submitCount > 0 ? validate(values) : undefined;
+  const errorList = validation && !validation.success ? validation.errors : [];
   const errors: Partial<Record<FieldName<S>, string>> = {};
   for (const error of errorList) {
     if (error.field !== undefined) errors[error.field] = error.message;
@@ -73,21 +77,18 @@ export function useZodForm<S extends FormSchema>(schema: S, initialValues: z.inp
     errorList,
     submitCount,
     setValue(field, value) {
-      const next = { ...values, [field]: value };
-      setValues(next);
-      if (submitCount > 0) setErrorList(validate(next).errors);
+      // Forma funcional: duas alterações no mesmo ciclo (ex.: autocompletar) não se perdem.
+      setValues((previous) => ({ ...previous, [field]: value }));
     },
     handleSubmit(onValid) {
       return () => {
-        const { data, errors: found } = validate(values);
+        const result = validate(values);
         setSubmitCount((count) => count + 1);
-        setErrorList(found);
-        if (found.length === 0) onValid(data as z.output<S>);
+        if (result.success) onValid(result.data);
       };
     },
     reset() {
       setValues(initialValues);
-      setErrorList([]);
       setSubmitCount(0);
     },
   };

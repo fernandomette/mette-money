@@ -305,4 +305,71 @@ describe('ConfirmDialog', () => {
     expect(screen.getByRole('button', { name: 'Cancelar' })).toHaveAttribute('aria-disabled', 'true');
     expect(screen.getByRole('button', { name: 'Arquivar' })).toHaveAttribute('aria-busy', 'true');
   });
+
+  it('carregando: Escape não cancela (a ação em andamento não some da tela)', async () => {
+    const user = userEvent.setup();
+    const onCancel = vi.fn();
+    render(
+      <ConfirmDialog
+        visible
+        loading
+        title="Excluir a conta?"
+        message="A conta e o histórico somem."
+        confirmLabel="Excluir"
+        onConfirm={() => {}}
+        onCancel={onCancel}
+      />,
+    );
+    await screen.findByRole('dialog');
+
+    await user.keyboard('{Escape}');
+    expect(onCancel).not.toHaveBeenCalled();
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+  });
+
+  it('sem carregar, Escape chama onCancel', async () => {
+    const user = userEvent.setup();
+    const onCancel = vi.fn();
+    render(
+      <ConfirmDialog
+        visible
+        title="Excluir a conta?"
+        message="A conta e o histórico somem."
+        confirmLabel="Excluir"
+        onConfirm={() => {}}
+        onCancel={onCancel}
+      />,
+    );
+    await screen.findByRole('dialog');
+
+    await user.keyboard('{Escape}');
+    expect(onCancel).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('useZodForm: alterações no mesmo ciclo', () => {
+  it('duas chamadas de setValue seguidas (ex.: autocompletar) mantêm as duas', async () => {
+    const user = userEvent.setup();
+    const onSave = vi.fn();
+    function Autofill() {
+      const form = useZodForm(schema, { descricao: '', valor: '' });
+      return (
+        <>
+          <Button
+            label="Preencher"
+            onPress={() => {
+              form.setValue('descricao', 'Energia');
+              form.setValue('valor', '180,00');
+            }}
+          />
+          <Button label="Salvar" onPress={form.handleSubmit(onSave)} />
+        </>
+      );
+    }
+    render(<Autofill />);
+
+    await user.click(screen.getByRole('button', { name: 'Preencher' }));
+    await user.click(screen.getByRole('button', { name: 'Salvar' }));
+    expect(onSave).toHaveBeenCalledWith({ descricao: 'Energia', valor: 18000 });
+  });
 });

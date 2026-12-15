@@ -8,10 +8,10 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
 - `src/components/ui/use-zod-form.ts`: hook `useZodForm(schema, valoresIniciais)`. Valida com Zod no envio (não a cada tecla) e, depois do primeiro envio, revalida a cada alteração para o erro sumir quando corrigido. Entrega os dados já convertidos pelo schema (ex.: "180,50" vira 18050 centavos). Um erro por campo; erro de `refine` sem campo vai para o resumo.
 - `src/components/ui/form-error-summary.tsx`: resumo "Corrija N campos" com `role="alert"`, recriado a cada envio com erro para o leitor de tela anunciar de novo. Cada campo continua mostrando o próprio erro no `TextField` (`aria-invalid` + `aria-describedby`).
-- `src/components/ui/confirm-dialog.tsx`: diálogo modal de confirmação para ações irreversíveis (`dialog` + `aria-modal`, nome = título, descrição = mensagem). Foco inicial em **Cancelar**, Tab preso no diálogo, Escape (web) e Voltar (Android) cancelam, foco volta para quem abriu. Botão de confirmar em cor de perigo e com o verbo da ação; estado "carregando" bloqueia Cancelar.
+- `src/components/ui/confirm-dialog.tsx`: diálogo modal de confirmação para ações irreversíveis (`dialog` + `aria-modal`, nome = título, descrição = mensagem). Foco inicial em **Cancelar**, Tab preso no diálogo, Escape (web) e Voltar (Android) cancelam (exceto durante o carregamento), foco volta para quem abriu. Botão de confirmar em cor de perigo e com o verbo da ação; estado "carregando" bloqueia Cancelar.
 - `src/components/ui/alert-banner.tsx`: alerta de informação, sucesso, aviso e erro. Tom sempre em texto ("Erro:", "Atenção:"...) e símbolo, além da cor e da faixa lateral; erro e aviso com `role="alert"`, informação e sucesso com `role="status"`; botão opcional "Fechar alerta: <título>" com 44px e foco visível.
 - Vitrine `/componentes`: seções Alertas, Formulário com validação e Confirmação.
-- Testes: `src/components/ui/forms.test.tsx` (20 testes de teclado e leitor de tela, jsdom) e `e2e/formularios.spec.ts` (resumo de erros, Escape devolvendo o foco e confirmação no navegador, em celular e desktop, sem teste pulado).
+- Testes: `src/components/ui/forms.test.tsx` (23 testes de teclado e leitor de tela, jsdom) e `e2e/formularios.spec.ts` (resumo de erros, Escape devolvendo o foco e confirmação no navegador, em celular e desktop, sem teste pulado).
 
 ### Etapa 01 — Dinheiro em centavos e campo de moeda (14/12/2026)
 

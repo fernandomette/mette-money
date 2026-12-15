@@ -21,7 +21,7 @@ export type ConfirmDialogProps = {
   /** Mostra "carregando" no botão de confirmar enquanto a ação acontece. */
   loading?: boolean;
   onConfirm: () => void;
-  /** Chamado no botão Cancelar, na tecla Escape (web) e no botão Voltar (Android). */
+  /** Chamado no botão Cancelar, na tecla Escape (web) e no botão Voltar (Android), exceto durante `loading`. */
   onCancel: () => void;
 };
 
@@ -55,7 +55,11 @@ export function ConfirmDialog({
       transparent
       // Sem animação: aparece na hora e respeita quem pede menos movimento.
       animationType="none"
-      onRequestClose={onCancel}
+      // Enquanto a ação acontece, Escape/Voltar não fecham: o diálogo não pode sumir dando a
+      // entender que foi cancelado enquanto a operação (talvez financeira) segue.
+      onRequestClose={() => {
+        if (!loading) onCancel();
+      }}
       aria-labelledby={titleId}
       aria-describedby={messageId}>
       <View style={styles.overlay}>

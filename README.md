@@ -110,6 +110,7 @@ Abra o endereço exibido (normalmente `http://localhost:8081`).
 | Script | O que faz |
 |---|---|
 | `npm run web` | Expo Web em `localhost` |
+| `npm run docs` | Abre os documentos `.mdx` de `docs/` em http://localhost:8095, com as maquetes de tela e os diagramas desenhados, para analisar o layout. Pode rodar junto com o `npm run web` (em outro terminal); salve o `.mdx` e recarregue a página para ver a mudança |
 | `npm run lint` | ESLint com as regras do Expo (`eslint.config.js`) |
 | `npm run typecheck` | Checagem de tipos TypeScript (modo estrito) |
 | `npm test` | Testes unitários (Vitest), em `tests/` e `src/` |

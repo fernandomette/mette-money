@@ -97,6 +97,8 @@ A API fica no repositório [mette-money-api](https://github.com/fernandomette/me
 
 O comando `npm run db:status`, executado **na pasta da API**, mostra a URL da API e a *publishable key*: copie as duas para o `.env` **deste** projeto. **Nunca** coloque a *secret key* aqui nem em variáveis `EXPO_PUBLIC_*`.
 
+> **Etapa 01:** o app ainda usa só dados fictícios (`EXPO_PUBLIC_BACKEND=fixtures`, o padrão) e abre sem `.env` e sem a API rodando. A API local passa a ser usada na Etapa 02 (`EXPO_PUBLIC_BACKEND=supabase`).
+
 ### 5. Iniciar o app
 
 ```bash
@@ -225,8 +227,9 @@ Proteções automáticas (após `git config core.hooksPath .githooks`):
 src/app/            rotas (telas) Expo Router
 src/components/     UI compartilhada
 src/features/       módulos de produto
-src/domain/         regras puras e dinheiro exato
-src/services/       clientes e adaptadores
+src/domain/         regras puras e dinheiro exato (sem React, Expo ou Supabase)
+src/services/       adaptadores (sessão, backend, arquivos), cliente Supabase e TanStack Query
+src/state/          estado de interface (Zustand)
 src/schemas/        validação (zod)
 src/theme/          design tokens
 scripts/            utilitários (verificador de segredos)
@@ -234,6 +237,23 @@ scripts/            utilitários (verificador de segredos)
 tests/              testes unitários e E2E
 docs/               especificação, roadmap, plano e changelog
 ```
+
+## Camadas e estado (card #18)
+
+| Onde | O que mora ali | Exemplo |
+|---|---|---|
+| `src/domain/` | Regras puras, testadas no Node sem interface. O lint barra React, Expo, Supabase, TanStack e Zustand aqui | `decideWorkspaceEntry`, `AppError`, `Period`, `Money` |
+| `src/schemas/` | Zod: valida toda resposta da API (e das fixtures) antes de chegar à tela | `membershipListSchema` |
+| `src/services/` | Adaptadores com contrato (`SessionAdapter`, `BackendAdapter`, `FileAdapter`). Hoje: fixtures em memória; Etapa 02: Supabase | `useServices()` |
+| TanStack Query (`src/services/query`) | Dados **remotos** em cache, por tela | `useSession()`, `useWorkspaces()`, `useSignOut()` |
+| Zustand (`src/state`) | Só estado **de interface**: ambiente escolhido, mês em foco, menu recolhido. Nunca token, sessão, lista da API ou dinheiro | `useUiStore` |
+
+Como a chave privilegiada fica fora do app:
+
+1. `npm run check:secrets` (pre-commit, pre-push e CI) barra `.env`, chaves do Supabase, JWTs e variáveis `EXPO_PUBLIC_*` com nome de chave secreta.
+2. `src/services/config.ts` é o único lugar que lê `EXPO_PUBLIC_*` e recusa a *secret key* e a *service_role* (o app não sobe com elas).
+3. O ESLint barra leitura de `EXPO_PUBLIC_*` fora do `config.ts` e import do Supabase fora de `src/services/supabase/`.
+4. A `Session` entregue às telas não tem token: ele fica dentro do adaptador e nunca vai para URL, cache, Zustand ou log.
 
 ## Licença
 

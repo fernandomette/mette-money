@@ -177,7 +177,7 @@ Duas branches permanentes, ambas protegidas por rulesets (*Settings → Rules �
 
 As tarefas ficam no quadro Kanban do projeto, compartilhado com a API. Uma issue só fecha automaticamente (`Closes #N`) quando o PR chega à `main`, ou seja, no release.
 
-Título do PR: `<tipo>: Etapa XX - Card #N / <título>` (etapa e card do quadro). Releases usam `release: Homolog -> Main` e sincronizações `sync: Main -> Homolog`; trabalho sem card (ex.: HotFix urgente) usa `fix|test|refactor|chore|docs|ci: <título>`, e `feat` sempre tem card. O check **"Título no padrão"** (`.github/workflows/titulo-pr.yml`) fica vermelho se o título sair do padrão; para corrigir, edite o título no GitHub.
+Título do PR: `<tipo>: Etapa XX - Card #N / <título>` (etapa e card do quadro). Releases usam `Homolog -> Main` (descrição com um item por PR que entra: título, resumo e labels) e sincronizações `sync: Main -> Homolog`; trabalho sem card (ex.: HotFix urgente) usa `fix|test|refactor|chore|docs|ci: <título>`, e `feat` sempre tem card. O check **"Título no padrão"** (`.github/workflows/titulo-pr.yml`) fica vermelho se o título sair do padrão; para corrigir, edite o título no GitHub.
 
 Prefixos de branch e de commit: `feat` (funcionalidade), `fix` (correção), `docs` (documentação), `chore` (manutenção), `test` (testes), `refactor` (reorganização sem mudar comportamento).
 

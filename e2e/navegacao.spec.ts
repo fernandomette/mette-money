@@ -24,8 +24,8 @@ test('navega para outra aba clicando', async ({ page }) => {
   await expect(page).toHaveURL(/\/explore$/);
 });
 
-test('navega pelo teclado (Tab e Enter)', async ({ page, isMobile }) => {
-  test.skip(isMobile, 'Teclado físico só faz sentido no desktop.');
+// Roda também no celular: há quem use teclado físico/Bluetooth no telefone.
+test('navega pelo teclado (Tab e Enter)', async ({ page }) => {
   await page.goto('/');
 
   // Texto do elemento que está com o foco do teclado.

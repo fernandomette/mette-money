@@ -53,14 +53,17 @@ export function TextField({ label, error, hint, editable = true, ...inputProps }
           },
         ]}
       />
-      {message ? (
-        <Text
-          id={messageId}
-          aria-live={error ? 'polite' : undefined}
-          style={[styles.message, { color: error ? colors.error : colors.textSecondary }]}>
-          {error ? `Erro: ${error}` : hint}
-        </Text>
-      ) : null}
+      {/* Região viva sempre montada (mesmo vazia): leitores de tela anunciam melhor quando
+          o texto muda dentro dela do que quando ela já nasce com conteúdo. */}
+      <View aria-live="polite">
+        {message ? (
+          <Text
+            id={messageId}
+            style={[styles.message, { color: error ? colors.error : colors.textSecondary }]}>
+            {error ? `Erro: ${error}` : hint}
+          </Text>
+        ) : null}
+      </View>
     </View>
   );
 }

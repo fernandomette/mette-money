@@ -121,7 +121,14 @@ const server = createServer(async (req, res) => {
     return send(res, 200, 'text/html', page('Docs locais', `<h1>Documentos</h1><ul>${list}</ul>`, docs));
   }
 
-  const name = url.pathname.startsWith('/doc/') ? decodeURIComponent(url.pathname.slice(5)) : null;
+  let name = null;
+  if (url.pathname.startsWith('/doc/')) {
+    try {
+      name = decodeURIComponent(url.pathname.slice(5));
+    } catch {
+      return send(res, 400, 'text/html', page('Requisição inválida', '<h1>Caminho inválido</h1>', docs));
+    }
+  }
   if (!name || !docs.includes(name)) {
     return send(res, 404, 'text/html', page('Não encontrado', '<h1>Documento não encontrado</h1>', docs));
   }

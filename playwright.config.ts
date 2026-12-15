@@ -3,7 +3,9 @@
 // Docs: https://playwright.dev/docs/test-configuration
 import { defineConfig, devices } from '@playwright/test';
 
-const PORT = 8091;
+// Porta do servidor de teste. `E2E_PORT` troca a porta quando a 8091 já está em uso
+// (ex.: duas worktrees rodando E2E ao mesmo tempo na mesma máquina).
+const PORT = Number(process.env.E2E_PORT ?? 8091);
 const isCI = !!process.env.CI;
 
 export default defineConfig({

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useRef, useState, type ComponentRef } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { minTouchTarget, radius, spacing, textStyles } from '@/theme';
@@ -22,6 +22,8 @@ export type SelectProps<T extends string> = {
  * Seleção de uma opção. Funciona igual no celular e na web: o botão mostra a escolha atual
  * e, ao ser acionado, abre a lista logo abaixo. Cada opção é um "radio" (o leitor de tela
  * anuncia "selecionado" / "não selecionado") e a escolhida tem um ✓, não só a cor.
+ * Pelo teclado: Enter abre, Tab percorre, Enter/espaço escolhe e Esc fecha; ao fechar,
+ * o foco volta para o botão.
  */
 export function Select<T extends string>({
   label,
@@ -35,15 +37,26 @@ export function Select<T extends string>({
   const colors = useThemeColors();
   const [open, setOpen] = useState(false);
   const trigger = useFocusRing();
+  const triggerRef = useRef<ComponentRef<typeof Pressable>>(null);
+  const errorId = useId();
   const selected = options.find((option) => option.value === value);
+
+  // Fecha a lista e devolve o foco ao botão, para o teclado não "se perder" na página.
+  const close = () => {
+    setOpen(false);
+    triggerRef.current?.focus();
+  };
 
   return (
     <View style={styles.container}>
       <Text style={[styles.label, { color: colors.text }]}>{label}</Text>
       <Pressable
+        ref={triggerRef}
         role="button"
         aria-label={`${label}: ${selected?.label ?? placeholder}`}
         aria-expanded={open}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? errorId : undefined}
         aria-disabled={disabled}
         disabled={disabled}
         onPress={() => setOpen((current) => !current)}
@@ -67,6 +80,13 @@ export function Select<T extends string>({
         <View
           role="radiogroup"
           aria-label={label}
+          // O Esc sobe da opção focada até o grupo (na web) e fecha a lista.
+          onKeyDown={(event) => {
+            if (event.nativeEvent.key === 'Escape') {
+              event.preventDefault();
+              close();
+            }
+          }}
           style={[styles.list, { backgroundColor: colors.surface, borderColor: colors.borderStrong }]}>
           {options.map((option) => (
             <SelectOptionRow
@@ -75,18 +95,22 @@ export function Select<T extends string>({
               selected={option.value === value}
               onPress={() => {
                 onChange(option.value);
-                setOpen(false);
+                close();
               }}
             />
           ))}
         </View>
       )}
 
-      {error ? (
-        <Text aria-live="polite" style={[styles.label, { color: colors.error }]}>
-          Erro: {error}
-        </Text>
-      ) : null}
+      {/* Região viva sempre montada (mesmo vazia): leitores de tela anunciam melhor
+          quando o texto muda dentro dela do que quando ela já nasce com conteúdo. */}
+      <View aria-live="polite">
+        {error ? (
+          <Text id={errorId} style={[styles.label, { color: colors.error }]}>
+            Erro: {error}
+          </Text>
+        ) : null}
+      </View>
     </View>
   );
 }

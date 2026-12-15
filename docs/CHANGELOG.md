@@ -11,6 +11,8 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 - `useThemeColors()` em `src/theme`: ponto único para os componentes lerem as cores; quando o tema escuro entrar, só ele muda.
 - Testes de renderização com Testing Library sobre react-native-web em jsdom (`// @vitest-environment jsdom`); o Vitest agora aceita `*.test.tsx`. Dependências de desenvolvimento: `jsdom`, `@testing-library/react`, `@testing-library/user-event` e `@testing-library/jest-dom`.
 - Vitrine em `/componentes` (aba "Componentes" do template, sai no #19) e teste E2E dela em celular e desktop.
+- `Select`: Esc fecha a lista e o foco volta ao botão (também depois de escolher); erro ligado ao botão por `aria-invalid` e `aria-describedby`. Regiões vivas do `TextField` e do `Select` ficam sempre montadas, para o leitor de tela anunciar o erro ao aparecer.
+- Nenhum teste pulado: os testes de teclado passam a rodar também no celular, e o novo `npm run check:no-skip` (`scripts/check-no-skip.mjs`, no `npm run check` e no CI) falha se houver `.skip`, `.only`, `.todo` ou `fixme` em testes.
 
 ### Etapa 01 — Design tokens do tema (14/12/2026)
 

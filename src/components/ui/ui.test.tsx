@@ -126,6 +126,57 @@ describe('Select', () => {
   });
 });
 
+describe('Select: teclado e erro', () => {
+  const options = [
+    { value: 'a', label: 'Banco A' },
+    { value: 'b', label: 'Banco B' },
+  ] as const;
+
+  it('Esc fecha a lista e devolve o foco ao botão; escolher também devolve o foco', async () => {
+    const user = userEvent.setup();
+    function Form() {
+      const [bank, setBank] = useState<'a' | 'b' | null>(null);
+      return <Select label="Conta" options={options} value={bank} onChange={setBank} />;
+    }
+    render(<Form />);
+
+    const trigger = screen.getByRole('button', { name: 'Conta: Selecionar' });
+    await user.click(trigger);
+    screen.getByRole('radio', { name: 'Banco A' }).focus();
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('radio')).toBeNull();
+    expect(trigger).toHaveFocus();
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+
+    await user.keyboard('{Enter}');
+    screen.getByRole('radio', { name: 'Banco B' }).focus();
+    await user.keyboard('{Enter}');
+    expect(screen.getByRole('button', { name: 'Conta: Banco B' })).toHaveFocus();
+  });
+
+  it('erro fica ligado ao botão (aria-invalid e aria-describedby), como no TextField', () => {
+    render(<Select label="Conta" options={options} value={null} onChange={() => {}} error="Escolha uma conta" />);
+
+    const trigger = screen.getByRole('button', { name: 'Conta: Selecionar' });
+    const message = screen.getByText('Erro: Escolha uma conta');
+    expect(trigger).toHaveAttribute('aria-invalid', 'true');
+    expect(trigger.getAttribute('aria-describedby')).toBe(message.id);
+  });
+});
+
+describe('regiões vivas', () => {
+  it('a área de mensagem do TextField já existe antes do erro, e o erro aparece dentro dela', () => {
+    const { container, rerender } = render(<TextField label="Valor" value="" />);
+    const region = container.querySelector('[aria-live="polite"]');
+    expect(region).not.toBeNull();
+    expect(region).toBeEmptyDOMElement();
+
+    rerender(<TextField label="Valor" value="" error="Informe o valor" />);
+    expect(container.querySelector('[aria-live="polite"]')).toBe(region);
+    expect(region).toHaveTextContent('Erro: Informe o valor');
+  });
+});
+
 describe('Panel, ListItem, SectionHeader e StatusBadge', () => {
   it('painel agrupa o conteúdo com o título como nome', () => {
     render(<Panel title="Saldo disponível" value="R$ 8.450,00" detail="4 contas" />);

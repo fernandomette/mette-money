@@ -30,8 +30,8 @@ test('botões e alvos de toque têm no mínimo 44px', async ({ page }) => {
   }
 });
 
-test('funciona só com o teclado', async ({ page, isMobile }) => {
-  test.skip(isMobile, 'Teclado físico só faz sentido no desktop.');
+// Roda também no celular: há quem use teclado físico/Bluetooth no telefone.
+test('funciona só com o teclado', async ({ page }) => {
   await page.goto('/componentes');
 
   const salvar = page.getByRole('button', { name: 'Salvar lançamento' });
@@ -51,5 +51,15 @@ test('funciona só com o teclado', async ({ page, isMobile }) => {
   await page.keyboard.press('Tab');
   await page.keyboard.press('Tab');
   await page.keyboard.press(' ');
-  await expect(page.getByRole('button', { name: 'Tipo de ambiente: Empresarial / MEI' })).toBeVisible();
+  const escolhido = page.getByRole('button', { name: 'Tipo de ambiente: Empresarial / MEI' });
+  await expect(escolhido).toBeVisible();
+  await expect(escolhido).toBeFocused();
+
+  // Esc fecha a lista sem escolher e devolve o foco ao botão.
+  await page.keyboard.press('Enter');
+  await expect(escolhido).toHaveAttribute('aria-expanded', 'true');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Escape');
+  await expect(escolhido).toHaveAttribute('aria-expanded', 'false');
+  await expect(escolhido).toBeFocused();
 });

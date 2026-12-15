@@ -30,6 +30,8 @@ const secretPatterns = [
   { re: /\bnfp_[A-Za-z0-9]{30,}/, why: 'token da Netlify' },
   { re: /\bsk-ant-[A-Za-z0-9_-]{20,}/, why: 'chave da API Anthropic (Claude)' },
   { re: /\bsk-(proj-)?[A-Za-z0-9_-]{32,}/, why: 'chave de API de LLM (formato sk-)' },
+  // Card #18: tudo que é EXPO_PUBLIC_* vai para o navegador; chave privilegiada nunca pode ter esse prefixo.
+  { re: /\bEXPO_PUBLIC_[A-Z0-9_]*(SECRET|SERVICE_ROLE|PRIVATE)/i, why: 'variável EXPO_PUBLIC_* com nome de chave privilegiada (ficaria pública no navegador)' },
   { re: /postgres(ql)?:\/\/[^:\s/]+:[^@\s]{3,}@(?!127\.0\.0\.1|localhost)/i, why: 'string de conexão com senha para banco remoto' },
 ];
 

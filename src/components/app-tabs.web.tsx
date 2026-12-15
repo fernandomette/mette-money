@@ -28,6 +28,10 @@ export default function AppTabs() {
           <TabTrigger name="explore" href="/explore" asChild>
             <TabButton>Explore</TabButton>
           </TabTrigger>
+          {/* Vitrine dos componentes base (card #10); sai com o template no card #19. */}
+          <TabTrigger name="componentes" href="/componentes" asChild>
+            <TabButton>Componentes</TabButton>
+          </TabTrigger>
         </CustomTabList>
       </TabList>
     </Tabs>

@@ -347,6 +347,18 @@ describe('ConfirmDialog', () => {
   });
 });
 
+describe('FormErrorSummary', () => {
+  it('mensagens repetidas (dois campos obrigatórios) aparecem todas, sem aviso de chave duplicada', () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+    render(<FormErrorSummary messages={['Campo obrigatório.', 'Campo obrigatório.']} submitCount={1} />);
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Erro: Corrija 2 campos');
+    expect(screen.getAllByRole('listitem')).toHaveLength(2);
+    expect(consoleError).not.toHaveBeenCalled();
+    consoleError.mockRestore();
+  });
+});
+
 describe('useZodForm: alterações no mesmo ciclo', () => {
   it('duas chamadas de setValue seguidas (ex.: autocompletar) mantêm as duas', async () => {
     const user = userEvent.setup();

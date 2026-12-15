@@ -22,7 +22,16 @@ import {
   TextField,
   useZodForm,
 } from '@/components/ui';
-import { currencies, currencyCodes, type CurrencyCode, type Money } from '@/domain/money';
+import {
+  currencies,
+  currencyCodes,
+  formatMoney,
+  parseMoney,
+  parseMoneyErrorMessages,
+  toMinorUnitsString,
+  type CurrencyCode,
+  type Money,
+} from '@/domain/money';
 import { maxContentWidth, spacing, textStyles } from '@/theme';
 import { useThemeColors } from '@/theme/use-theme-colors';
 
@@ -33,16 +42,16 @@ const kinds = [
 
 type Kind = (typeof kinds)[number]['value'];
 
-// Exemplo de schema de formulário: o valor digitado em reais vira centavos inteiros.
+// Exemplo de schema de formulário. O valor passa pelo caminho oficial do dinheiro (card #11):
+// `parseMoney` lê o texto no padrão brasileiro e devolve `Money` em centavos exatos (`bigint`).
 const expenseSchema = z.object({
   descricao: z.string().trim().min(1, 'Informe a descrição.'),
-  valor: z
-    .string()
-    .regex(/^\d+(,\d{2})?$/, 'Informe o valor no formato 12,50.')
-    .transform((text) => {
-      const [reais = '0', centavos = '00'] = text.split(',');
-      return Number(reais) * 100 + Number(centavos);
-    }),
+  valor: z.string().transform((text, ctx) => {
+    const parsed = parseMoney(text, 'BRL');
+    if (parsed.ok) return parsed.value;
+    ctx.addIssue({ code: 'custom', message: parseMoneyErrorMessages[parsed.error] });
+    return z.NEVER;
+  }),
 });
 const currencyOptions = currencyCodes.map((code) => ({
   value: code,
@@ -202,7 +211,7 @@ export default function ComponentsShowcase() {
             label="Valor (R$)"
             value={expense.values.valor}
             error={expense.errors.valor}
-            hint="Exemplo: 180,00"
+            hint="Exemplo: 1.234,56"
             keyboardType="decimal-pad"
             onChangeText={(text) => expense.setValue('valor', text)}
           />
@@ -215,7 +224,7 @@ export default function ComponentsShowcase() {
             <Button
               label="Salvar despesa"
               onPress={expense.handleSubmit((data) => {
-                setSaved(`${data.descricao}: ${data.valor} centavos.`);
+                setSaved(`${data.descricao}: ${formatMoney(data.valor)} (${toMinorUnitsString(data.valor)} centavos).`);
                 expense.reset();
               })}
             />

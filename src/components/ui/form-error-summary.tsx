@@ -29,8 +29,9 @@ export function FormErrorSummary({ messages, submitCount }: FormErrorSummaryProp
   return (
     <AlertBanner key={submitCount} tone="error" title={title}>
       <View role="list" style={styles.list}>
-        {messages.map((message) => (
-          <Text key={message} role="listitem" style={[styles.item, { color: colors.text }]}>
+        {/* A mesma mensagem pode aparecer em dois campos: a posição entra na chave. */}
+        {messages.map((message, index) => (
+          <Text key={`${index}-${message}`} role="listitem" style={[styles.item, { color: colors.text }]}>
             {`• ${message}`}
           </Text>
         ))}

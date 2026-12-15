@@ -12,11 +12,11 @@ test('envio inválido mostra o resumo de erros e marca os campos', async ({ page
   await expect(page.getByRole('textbox', { name: 'Descrição' })).toHaveAttribute('aria-invalid', 'true');
 
   await page.getByRole('textbox', { name: 'Descrição' }).fill('Energia');
-  await page.getByRole('textbox', { name: 'Valor (R$)' }).fill('180,00');
+  await page.getByRole('textbox', { name: 'Valor (R$)' }).fill('1.234,56');
   await page.getByRole('button', { name: 'Salvar despesa' }).click();
 
   await expect(page.getByRole('status').filter({ hasText: 'Lançamento salvo' })).toContainText(
-    'Energia: 18000 centavos.',
+    'Energia: R$ 1.234,56 (123456 centavos).',
   );
 });
 

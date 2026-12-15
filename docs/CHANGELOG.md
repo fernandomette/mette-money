@@ -10,8 +10,8 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 - `src/components/ui/form-error-summary.tsx`: resumo "Corrija N campos" com `role="alert"`, recriado a cada envio com erro para o leitor de tela anunciar de novo. Cada campo continua mostrando o próprio erro no `TextField` (`aria-invalid` + `aria-describedby`).
 - `src/components/ui/confirm-dialog.tsx`: diálogo modal de confirmação para ações irreversíveis (`dialog` + `aria-modal`, nome = título, descrição = mensagem). Foco inicial em **Cancelar**, Tab preso no diálogo, Escape (web) e Voltar (Android) cancelam (exceto durante o carregamento), foco volta para quem abriu. Botão de confirmar em cor de perigo e com o verbo da ação; estado "carregando" bloqueia Cancelar.
 - `src/components/ui/alert-banner.tsx`: alerta de informação, sucesso, aviso e erro. Tom sempre em texto ("Erro:", "Atenção:"...) e símbolo, além da cor e da faixa lateral; erro e aviso com `role="alert"`, informação e sucesso com `role="status"`; botão opcional "Fechar alerta: <título>" com 44px e foco visível.
-- Vitrine `/componentes`: seções Alertas, Formulário com validação e Confirmação.
-- Testes: `src/components/ui/forms.test.tsx` (23 testes de teclado e leitor de tela, jsdom) e `e2e/formularios.spec.ts` (resumo de erros, Escape devolvendo o foco e confirmação no navegador, em celular e desktop, sem teste pulado).
+- Vitrine `/componentes`: seções Alertas, Formulário com validação e Confirmação. O exemplo de formulário lê o valor com `parseMoney` (card #11) e guarda `Money` em centavos (`bigint`).
+- Testes: `src/components/ui/forms.test.tsx` (24 testes de teclado e leitor de tela, jsdom) e `e2e/formularios.spec.ts` (resumo de erros, Escape devolvendo o foco e confirmação no navegador, em celular e desktop, sem teste pulado).
 
 ### Padrão de título dos PRs (14/12/2026)
 

@@ -9,6 +9,25 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 - Novo workflow `.github/workflows/titulo-pr.yml` (check "Título no padrão"): confere se o título do PR segue `<tipo>: Etapa XX - Card #N / <título>`, `release: Homolog -> Main`, `sync: Main -> Homolog` ou `chore|docs|ci: <título>` (manutenção sem card).
 - Padrão registrado no `AGENTS.md`, no modelo de PR e no README.
 
+### Etapa 01 — Dinheiro em centavos e campo de moeda (14/12/2026)
+
+- `src/domain/money`: tipo `Money` (`amount` em centavos como `bigint` + moeda obrigatória `BRL`, `USD` ou `EUR`). Funções `money`, `zero`, `fromMinorUnits`, `toMinorUnitsString`, `add`, `subtract`, `sum`, `negate`, `compare`, `equals`, `isZero`, `isNegative`, `parseMoney`, `formatMoney` e `formatAmount`.
+- Moedas diferentes nunca se somam, subtraem ou comparam (`CurrencyMismatchError`). Faixa limitada a ±9.007.199.254.740.991 centavos (`MAX_AMOUNT`), o maior inteiro que o JSON transporta sem perder dígitos; fora dela, `MoneyRangeError` em vez de truncar.
+- Leitura de texto no padrão brasileiro ("1.234,56", "R$ -0,05") com arredondamento determinístico: mais de duas casas vão para o centavo mais próximo, empate para longe do zero ("0,005" -> 1 centavo; "-0,005" -> -1). Formatação pt-BR feita só com inteiros e texto ("R$ 1.234,56", "-US$ 0,05"), igual ao `Intl` mas sem depender de suporte a `bigint` no celular.
+- `CurrencyField` em `src/components/ui`: reutiliza o `TextField`; os dígitos entram pela direita (1 -> R$ 0,01) e viram centavos direto com `BigInt`, nunca `parseFloat`. Negativo opcional (`allowNegative`). Um `value` em moeda diferente da `currency` do campo é tratado como vazio, para não trocar a moeda sem aviso.
+- ESLint barra `parseFloat`, `parseInt`, `Math.*`, `Number(...)`, `toFixed` e `toLocaleString` no módulo de dinheiro e no campo de moeda.
+- Vitrine `/componentes`: seção "Dinheiro" com escolha de moeda e campo de valor (trocar a moeda limpa o valor). Testes unitários (arredondamento, negativos, limites, moedas diferentes, campo) e E2E `e2e/dinheiro.spec.ts`.
+
+### Etapa 01 — Componentes base de interface (14/12/2026)
+
+- `src/components/ui`: `Button` (primário, secundário, perigo; desabilitado e carregando), `TextField` (rótulo, dica e erro em texto ligado ao campo por `aria-describedby`), `Select` (opções como `radio`, escolhida marcada com ✓, espaço e Enter pelo teclado), `Panel`, `ListItem` (vira botão com `onPress` e anuncia nome, detalhe, status e valor), `SectionHeader` (título com nível) e `StatusBadge` (sempre com texto e símbolo, não só cor).
+- Acessibilidade: alvos de toque >= 44px, contorno de foco de 2px na cor `focus` (`useFocusRing`), navegação por teclado e rótulos para leitor de tela.
+- `useThemeColors()` em `src/theme`: ponto único para os componentes lerem as cores; quando o tema escuro entrar, só ele muda.
+- Testes de renderização com Testing Library sobre react-native-web em jsdom (`// @vitest-environment jsdom`); o Vitest agora aceita `*.test.tsx`. Dependências de desenvolvimento: `jsdom`, `@testing-library/react`, `@testing-library/user-event` e `@testing-library/jest-dom`.
+- Vitrine em `/componentes` (aba "Componentes" do template, sai no #19) e teste E2E dela em celular e desktop.
+- `Select`: Esc fecha a lista e o foco volta ao botão (também depois de escolher); erro ligado ao botão por `aria-invalid` e `aria-describedby`. Regiões vivas do `TextField` e do `Select` ficam sempre montadas, para o leitor de tela anunciar o erro ao aparecer.
+- Nenhum teste pulado: os testes de teclado passam a rodar também no celular, e o novo `npm run check:no-skip` (`scripts/check-no-skip.mjs`, no `npm run check` e no CI) falha se houver `.skip`, `.only`, `.todo` ou `fixme` em testes.
+
 ### Etapa 01 — Design tokens do tema (14/12/2026)
 
 - `src/theme`: cores (`colors.ts`), tipografia (`typography.ts`, fonte do sistema por plataforma em `font-family*.ts`), espaçamento, raios, alvo de toque e breakpoints (`layout.ts`), cálculo de contraste WCAG (`contrast.ts`) e o objeto `theme` (`index.ts`).

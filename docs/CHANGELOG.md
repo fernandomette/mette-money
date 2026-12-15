@@ -4,6 +4,14 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
 ## [Não lançado]
 
+### Etapa 01 — Estados de tela padronizados (14/12/2026)
+
+- `src/components/ui/screen-state.tsx`: componente `ScreenState` com os sete estados da spec (seção 10): carregando, vazio, erro, sem conexão, conflito de versão, sem acesso e sucesso. Cada estado tem título e texto padrão em português (trocáveis por tela), símbolo decorativo além da cor e ações opcionais (principal e de apoio) com o `Button`. O título usa o `SectionHeader`.
+- Leitor de tela: erro, sem conexão, conflito e sem acesso usam `role="alert"` (anúncio imediato); carregando, vazio e sucesso usam `role="status"` (anúncio educado); carregando marca `aria-busy`.
+- `src/components/ui/screen-state-gate.tsx`: `ScreenStateGate` e a função pura `resolveScreenStatus` aplicam a regra "nunca exibir dados de ambiente anterior durante carregamento". O conteúdo só é montado quando os dados estão prontos e pertencem ao ambiente atual; senão aparece o estado (dados de outro ambiente viram "Carregando"). Prepara o teste T28.
+- Testes de renderização (Vitest + Testing Library, jsdom) para cada estado, ações por clique e teclado e a troca de ambiente.
+- Vitrine `/componentes`: seção "Estados de tela", com seletor de estado e de ambiente, só com dados fictícios. E2E (`e2e/estados-de-tela.spec.ts`, celular e desktop): cada estado com o papel certo, troca de ambiente sem dados antigos na tela e ação pelo teclado.
+
 ### Etapa 01 — Componentes de formulário, confirmação e alertas (14/12/2026)
 
 - `src/components/ui/use-zod-form.ts`: hook `useZodForm(schema, valoresIniciais)`. Valida com Zod no envio (não a cada tecla) e, depois do primeiro envio, revalida a cada alteração para o erro sumir quando corrigido. Entrega os dados já convertidos pelo schema (ex.: "180,50" vira 18050 centavos). Um erro por campo; erro de `refine` sem campo vai para o resumo.

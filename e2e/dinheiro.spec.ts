@@ -5,7 +5,7 @@ import { expect, test } from '@playwright/test';
 test('campo de moeda transforma dígitos em centavos', async ({ page }) => {
   await page.goto('/componentes');
 
-  const valor = page.getByRole('textbox', { name: 'Valor' });
+  const valor = page.getByRole('textbox', { name: 'Valor', exact: true });
   await valor.click();
   await valor.pressSequentially('123456');
 
@@ -19,7 +19,7 @@ test('campo de moeda transforma dígitos em centavos', async ({ page }) => {
 test('valor negativo e troca de moeda', async ({ page }) => {
   await page.goto('/componentes');
 
-  const valor = page.getByRole('textbox', { name: 'Valor' });
+  const valor = page.getByRole('textbox', { name: 'Valor', exact: true });
   await valor.click();
   await valor.pressSequentially('-990');
   await expect(valor).toHaveValue('-R$ 9,90');

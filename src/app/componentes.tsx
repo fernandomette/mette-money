@@ -6,9 +6,13 @@
 import { useState } from 'react';
 import { Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { z } from 'zod';
 
 import {
+  AlertBanner,
   Button,
+  ConfirmDialog,
+  FormErrorSummary,
   CurrencyField,
   ListItem,
   Panel,
@@ -16,8 +20,18 @@ import {
   Select,
   StatusBadge,
   TextField,
+  useZodForm,
 } from '@/components/ui';
-import { currencies, currencyCodes, type CurrencyCode, type Money } from '@/domain/money';
+import {
+  currencies,
+  currencyCodes,
+  formatMoney,
+  parseMoney,
+  parseMoneyErrorMessages,
+  toMinorUnitsString,
+  type CurrencyCode,
+  type Money,
+} from '@/domain/money';
 import { maxContentWidth, spacing, textStyles } from '@/theme';
 import { useThemeColors } from '@/theme/use-theme-colors';
 
@@ -28,6 +42,17 @@ const kinds = [
 
 type Kind = (typeof kinds)[number]['value'];
 
+// Exemplo de schema de formulário. O valor passa pelo caminho oficial do dinheiro (card #11):
+// `parseMoney` lê o texto no padrão brasileiro e devolve `Money` em centavos exatos (`bigint`).
+const expenseSchema = z.object({
+  descricao: z.string().trim().min(1, 'Informe a descrição.'),
+  valor: z.string().transform((text, ctx) => {
+    const parsed = parseMoney(text, 'BRL');
+    if (parsed.ok) return parsed.value;
+    ctx.addIssue({ code: 'custom', message: parseMoneyErrorMessages[parsed.error] });
+    return z.NEVER;
+  }),
+});
 const currencyOptions = currencyCodes.map((code) => ({
   value: code,
   label: `${currencies[code].name} (${currencies[code].symbol})`,
@@ -38,6 +63,10 @@ export default function ComponentsShowcase() {
   const [email, setEmail] = useState('');
   const [kind, setKind] = useState<Kind | null>(null);
   const [lastAction, setLastAction] = useState('nenhuma');
+  const expense = useZodForm(expenseSchema, { descricao: '', valor: '' });
+  const [saved, setSaved] = useState<string | null>(null);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [infoOpen, setInfoOpen] = useState(true);
   const [currency, setCurrency] = useState<CurrencyCode>('BRL');
   const [amount, setAmount] = useState<Money | null>(null);
   const insets = useSafeAreaInsets();
@@ -154,6 +183,72 @@ export default function ComponentsShowcase() {
           <StatusBadge tone="error" label="Atrasado" />
           <StatusBadge tone="neutral" label="Rascunho" />
         </View>
+
+        <SectionHeader title="Alertas" />
+        <View style={styles.stack}>
+          {infoOpen ? (
+            <AlertBanner
+              tone="info"
+              title="Conciliação pendente"
+              message="3 lançamentos do cartão aguardam revisão."
+              onDismiss={() => setInfoOpen(false)}
+            />
+          ) : null}
+          <AlertBanner tone="success" title="Fatura paga" message="Cartão Azul, dezembro." />
+          <AlertBanner tone="warning" title="Conta vence amanhã" message="Energia, R$ 180,00." />
+          <AlertBanner tone="error" title="Não foi possível salvar" message="Tente de novo em instantes." />
+        </View>
+
+        <SectionHeader title="Formulário com validação" />
+        <View style={styles.stack}>
+          <TextField
+            label="Descrição"
+            value={expense.values.descricao}
+            error={expense.errors.descricao}
+            onChangeText={(text) => expense.setValue('descricao', text)}
+          />
+          <TextField
+            label="Valor (R$)"
+            value={expense.values.valor}
+            error={expense.errors.valor}
+            hint="Exemplo: 1.234,56"
+            keyboardType="decimal-pad"
+            onChangeText={(text) => expense.setValue('valor', text)}
+          />
+          <FormErrorSummary
+            messages={expense.errorList.map((error) => error.message)}
+            submitCount={expense.submitCount}
+          />
+          {saved ? <AlertBanner tone="success" title="Lançamento salvo" message={saved} /> : null}
+          <View style={styles.row}>
+            <Button
+              label="Salvar despesa"
+              onPress={expense.handleSubmit((data) => {
+                setSaved(`${data.descricao}: ${formatMoney(data.valor)} (${toMinorUnitsString(data.valor)} centavos).`);
+                expense.reset();
+              })}
+            />
+          </View>
+        </View>
+
+        <SectionHeader title="Confirmação" />
+        <View style={styles.row}>
+          <Button label="Excluir lançamento" variant="danger" onPress={() => setConfirmOpen(true)} />
+        </View>
+        <ConfirmDialog
+          visible={confirmOpen}
+          title="Excluir o lançamento Energia?"
+          message="O lançamento sai de dezembro. Isso não pode ser desfeito."
+          confirmLabel="Excluir"
+          onConfirm={() => {
+            setConfirmOpen(false);
+            setLastAction('Excluir lançamento (confirmado)');
+          }}
+          onCancel={() => {
+            setConfirmOpen(false);
+            setLastAction('Excluir lançamento (cancelado)');
+          }}
+        />
       </View>
     </ScrollView>
   );

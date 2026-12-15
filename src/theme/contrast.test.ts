@@ -47,8 +47,12 @@ const textPairs: Pair[] = [
 const uiPairs: Pair[] = [
   ['borderStrong', 'background'], // borda de campo
   ['borderStrong', 'surface'],
+  ['borderStrong', 'surfaceMuted'], // campo dentro de lista ou cartão com fundo suave
+  ['borderStrong', 'surfaceSelected'],
   ['focus', 'background'], // contorno de foco do teclado
   ['focus', 'surface'],
+  ['focus', 'surfaceMuted'],
+  ['focus', 'surfaceSelected'],
   ['action', 'background'], // botão principal contra o fundo
 ];
 

@@ -48,6 +48,7 @@ const styles = StyleSheet.create({
   linkPrimary: {
     lineHeight: 30,
     fontSize: 14,
+    // Fixo no tema claro: migrar para useTheme() quando o tema escuro entrar (adaptador temporário, #19).
     color: themes.light.action,
   },
   code: {

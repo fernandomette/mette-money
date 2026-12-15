@@ -31,6 +31,9 @@ export type CurrencyFieldProps = Omit<
  * Os números entram pela direita, como em caixa eletrônico: 1 -> R$ 0,01; 12 -> R$ 0,12;
  * 1234 -> R$ 12,34. Apagar tira o último dígito. Com `allowNegative`, um "-" deixa o valor negativo
  * e apagar o "-" volta para positivo. Valores além do limite seguro são ignorados.
+ *
+ * Um `value` em outra moeda que não a `currency` do campo é tratado como campo vazio: o campo nunca
+ * mostra um valor em uma moeda e emite o próximo dígito em outra.
  */
 export function CurrencyField({
   currency,
@@ -48,20 +51,21 @@ export function CurrencyField({
     emitted: null,
   });
   const { symbol } = currencies[currency];
+  const current = value !== null && value.currency === currency ? value : null;
 
   const showMinusOnly =
     allowNegative &&
     draft.negative &&
-    draft.emitted === value &&
-    (value === null || value.amount === 0n);
+    draft.emitted === current &&
+    (current === null || current.amount === 0n);
   const text =
-    value === null
+    current === null
       ? showMinusOnly
         ? '-'
         : ''
       : showMinusOnly
-        ? `-${formatMoney(value)}`
-        : formatMoney(value);
+        ? `-${formatMoney(current)}`
+        : formatMoney(current);
 
   function handleChangeText(next: string) {
     const negative = allowNegative && next.includes('-');

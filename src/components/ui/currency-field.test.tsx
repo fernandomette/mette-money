@@ -90,6 +90,18 @@ describe('CurrencyField', () => {
     expect(onChange).toHaveBeenLastCalledWith(money(999n, 'EUR'));
   });
 
+  it('valor em outra moeda é tratado como vazio e não troca a moeda sem aviso', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    render(<Form currency="BRL" initial={money(500n, 'USD')} onChange={onChange} />);
+
+    const input = screen.getByRole('textbox', { name: 'Valor' });
+    expect(input).toHaveValue('');
+    await user.type(input, '7');
+    expect(onChange).toHaveBeenLastCalledWith(money(7n, 'BRL'));
+    expect(input).toHaveValue(`R$${NBSP}0,07`);
+  });
+
   it('negativo só quando permitido', async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();

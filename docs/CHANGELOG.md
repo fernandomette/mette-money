@@ -4,6 +4,14 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
 ## [Não lançado]
 
+### Etapa 01 — Estados de tela padronizados (14/12/2026)
+
+- `src/components/ui/screen-state.tsx`: componente `ScreenState` com os sete estados da spec (seção 10): carregando, vazio, erro, sem conexão, conflito de versão, sem acesso e sucesso. Cada estado tem título e texto padrão em português (trocáveis por tela), símbolo decorativo além da cor e ações opcionais (principal e de apoio) com o `Button`. O título usa o `SectionHeader`.
+- Leitor de tela: erro, sem conexão, conflito e sem acesso usam `role="alert"` (anúncio imediato); carregando, vazio e sucesso usam `role="status"` (anúncio educado); carregando marca `aria-busy`.
+- `src/components/ui/screen-state-gate.tsx`: `ScreenStateGate` e a função pura `resolveScreenStatus` aplicam a regra "nunca exibir dados de ambiente anterior durante carregamento". O conteúdo só é montado quando os dados estão prontos e pertencem ao ambiente atual; senão aparece o estado (dados de outro ambiente viram "Carregando"). Prepara o teste T28.
+- Testes de renderização (Vitest + Testing Library, jsdom) para cada estado, ações por clique e teclado e a troca de ambiente.
+- Vitrine `/componentes`: seção "Estados de tela", com seletor de estado e de ambiente, só com dados fictícios.
+
 ### Etapa 01 — Design tokens do tema (14/12/2026)
 
 - `src/theme`: cores (`colors.ts`), tipografia (`typography.ts`, fonte do sistema por plataforma em `font-family*.ts`), espaçamento, raios, alvo de toque e breakpoints (`layout.ts`), cálculo de contraste WCAG (`contrast.ts`) e o objeto `theme` (`index.ts`).

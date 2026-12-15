@@ -164,7 +164,7 @@ Duas branches permanentes, ambas protegidas por rulesets (*Settings → Rules �
 3. Enviar a branch e abrir o Pull Request:
    ```bash
    git push -u origin feat/nome-da-tarefa
-   gh pr create --base homolog --fill
+   gh pr create --base homolog --title "feat: Etapa 01 - Card #10 / componentes base de interface"
    ```
 4. **CI automático:** o workflow `.github/workflows/ci.yml` roda no GitHub dois checks: **"Lint, tipos e testes"** (verificador de segredos, `lint`, `typecheck` e testes unitários) e **"Testes E2E (Playwright)"** (o app aberto no navegador, em celular e desktop). Vermelho bloqueia o merge quando os checks estão marcados como obrigatórios nos rulesets. Para ver o erro: no PR, *Checks* → clicar no passo que falhou; no E2E, o relatório com prints fica em *Artifacts* da execução.
 5. **Revisão no GitHub** (aba *Pull requests* → *Files changed*): ler cada arquivo, conferir o checklist de segurança abaixo e comentar o que precisar mudar.
@@ -176,6 +176,8 @@ Duas branches permanentes, ambas protegidas por rulesets (*Settings → Rules �
    ```
 
 As tarefas ficam no quadro Kanban do projeto, compartilhado com a API. Uma issue só fecha automaticamente (`Closes #N`) quando o PR chega à `main`, ou seja, no release.
+
+Título do PR: `<tipo>: Etapa XX - Card #N / <título>` (etapa e card do quadro). Releases usam `release: Homolog -> Main` e sincronizações `sync: Main -> Homolog`; manutenção sem card usa `chore|docs|ci: <título>`. O check **"Título no padrão"** (`.github/workflows/titulo-pr.yml`) fica vermelho se o título sair do padrão; para corrigir, edite o título no GitHub.
 
 Prefixos de branch e de commit: `feat` (funcionalidade), `fix` (correção), `docs` (documentação), `chore` (manutenção), `test` (testes), `refactor` (reorganização sem mudar comportamento).
 

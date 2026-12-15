@@ -4,6 +4,11 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
 ## [Não lançado]
 
+### Visualizador local dos documentos .mdx (14/12/2026)
+
+- Novo script `npm run docs` (`scripts/docs-server.mjs`): servidor local, só em `127.0.0.1:8095`, que renderiza `METTE_MONEY_PROJECT_SPEC.mdx` e `METTE_MONEY_IMPLEMENTATION_ROADMAP.mdx` com as maquetes (Screen, Panel, Stage...) e os diagramas mermaid. Relê o arquivo a cada acesso. Só abre arquivos `.mdx` da pasta `docs/`.
+- Dependências de desenvolvimento: `@mdx-js/mdx`, `remark-gfm`, `remark-frontmatter` e `mermaid`. Ferramenta de desenvolvimento, não entra no build do app.
+
 ### Etapa 01 — CI no GitHub Actions (14/12/2026)
 
 - Workflow `.github/workflows/ci.yml`: em todo PR e push para `homolog` e `main`, sem secrets e com permissão só de leitura, roda dois checks em paralelo:

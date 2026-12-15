@@ -4,6 +4,7 @@
  * para leitor de tela.
  */
 export { Button, type ButtonProps, type ButtonVariant } from './button';
+export { CurrencyField, type CurrencyFieldProps } from './currency-field';
 export { ListItem, type ListItemProps } from './list-item';
 export { Panel, type PanelProps } from './panel';
 export { SectionHeader, type SectionHeaderProps } from './section-header';

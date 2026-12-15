@@ -12,7 +12,15 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 - `src/components/ui/alert-banner.tsx`: alerta de informação, sucesso, aviso e erro. Tom sempre em texto ("Erro:", "Atenção:"...) e símbolo, além da cor e da faixa lateral; erro e aviso com `role="alert"`, informação e sucesso com `role="status"`; botão opcional "Fechar alerta: <título>" com 44px e foco visível.
 - Vitrine `/componentes`: seções Alertas, Formulário com validação e Confirmação.
 - Testes: `src/components/ui/forms.test.tsx` (20 testes de teclado e leitor de tela, jsdom) e `e2e/formularios.spec.ts` (resumo de erros, Escape devolvendo o foco e confirmação no navegador, em celular e desktop, sem teste pulado).
-- Empilhado no card #10 (componentes base): o PR parte da branch `feat/componentes-base`.
+
+### Etapa 01 — Dinheiro em centavos e campo de moeda (14/12/2026)
+
+- `src/domain/money`: tipo `Money` (`amount` em centavos como `bigint` + moeda obrigatória `BRL`, `USD` ou `EUR`). Funções `money`, `zero`, `fromMinorUnits`, `toMinorUnitsString`, `add`, `subtract`, `sum`, `negate`, `compare`, `equals`, `isZero`, `isNegative`, `parseMoney`, `formatMoney` e `formatAmount`.
+- Moedas diferentes nunca se somam, subtraem ou comparam (`CurrencyMismatchError`). Faixa limitada a ±9.007.199.254.740.991 centavos (`MAX_AMOUNT`), o maior inteiro que o JSON transporta sem perder dígitos; fora dela, `MoneyRangeError` em vez de truncar.
+- Leitura de texto no padrão brasileiro ("1.234,56", "R$ -0,05") com arredondamento determinístico: mais de duas casas vão para o centavo mais próximo, empate para longe do zero ("0,005" -> 1 centavo; "-0,005" -> -1). Formatação pt-BR feita só com inteiros e texto ("R$ 1.234,56", "-US$ 0,05"), igual ao `Intl` mas sem depender de suporte a `bigint` no celular.
+- `CurrencyField` em `src/components/ui`: reutiliza o `TextField`; os dígitos entram pela direita (1 -> R$ 0,01) e viram centavos direto com `BigInt`, nunca `parseFloat`. Negativo opcional (`allowNegative`). Um `value` em moeda diferente da `currency` do campo é tratado como vazio, para não trocar a moeda sem aviso.
+- ESLint barra `parseFloat`, `parseInt`, `Math.*`, `Number(...)`, `toFixed` e `toLocaleString` no módulo de dinheiro e no campo de moeda.
+- Vitrine `/componentes`: seção "Dinheiro" com escolha de moeda e campo de valor (trocar a moeda limpa o valor). Testes unitários (arredondamento, negativos, limites, moedas diferentes, campo) e E2E `e2e/dinheiro.spec.ts`.
 
 ### Etapa 01 — Componentes base de interface (14/12/2026)
 

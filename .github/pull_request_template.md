@@ -20,4 +20,4 @@
 - [ ] Testes passam (`npm test`) e, quando aplicável, `npm run typecheck` e `npm run lint`
 - [ ] Respostas da API validadas com Zod; nenhuma chave privilegiada no frontend
 - [ ] Regras financeiras D01-D32 preservadas (ou divergência registrada para decisão)
-- [ ] `docs/CHANGELOG.md` atualizado
+- [ ] Arquivo do card criado em `docs/changelog/` (ex.: `etapa-01-card-14.md`), sem editar o `docs/CHANGELOG.md`

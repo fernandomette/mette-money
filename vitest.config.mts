@@ -14,7 +14,7 @@ export default defineConfig({
     extensions: ['.web.tsx', '.web.ts', '.tsx', '.ts', '.mjs', '.js', '.json'],
   },
   test: {
-    include: ['tests/**/*.test.ts', 'src/**/*.test.ts', 'src/**/*.test.tsx'],
+    include: ['tests/**/*.test.ts', 'tests/**/*.test.mjs', 'src/**/*.test.ts', 'src/**/*.test.tsx'],
     // Padrão Node (tokens, regras puras). Testes de componente pedem o navegador simulado
     // com o comentário `// @vitest-environment jsdom` na primeira linha.
     environment: 'node',

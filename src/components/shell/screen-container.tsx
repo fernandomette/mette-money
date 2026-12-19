@@ -9,7 +9,7 @@ import { useThemeColors } from '@/theme/use-theme-colors';
 import { useShell } from './shell-context';
 
 // Na web, `tabIndex=-1` deixa o título receber foco por código (sem virar parada do Tab).
-const focusableByCode = (Platform.OS === 'web' ? { tabIndex: -1 } : {}) as object;
+const focusableByCode = Platform.OS === 'web' ? { tabIndex: -1 as const } : {};
 
 /**
  * Moldura de cada tela das abas: rolagem, largura máxima e o título (h1).
@@ -73,7 +73,8 @@ export function PanelGrid({ children }: { children: ReactNode[] }) {
 
 const styles = StyleSheet.create({
   content: { width: '100%', maxWidth: maxContentWidth, alignSelf: 'center', gap: spacing.md },
-  title: { ...textStyles.title1, outlineStyle: 'none' } as object,
+  // O título recebe foco só por código: sem contorno (largura 0), pois não é um controle.
+  title: { ...textStyles.title1, outlineWidth: 0 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
   cell: { flexGrow: 1, minWidth: 0 },
 });

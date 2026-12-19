@@ -23,6 +23,7 @@ export function LoginScreen() {
   const form = useZodForm(loginSchema, { email: '', senha: '' });
 
   const entrar = form.handleSubmit(({ email }) => {
+    setEstadoDoEnvio(undefined);
     if (email === emailInativo) return setEstadoDoEnvio('inativo');
     if (email === emailCredenciaisInvalidas) return setEstadoDoEnvio('credenciais-invalidas');
     router.push('/verify');

@@ -13,7 +13,7 @@ Este repositório é o **frontend** (`mette-money-app`). Banco, RLS, RPCs e back
 - Operações financeiras críticas via RPC transacional (na API) com idempotência e `expected_version`.
 - Toda resposta da API é validada com Zod antes de chegar à tela; formato inesperado vira estado de erro, nunca valor exibido.
 - Não executar comandos destrutivos (`git push --force`, etc.) sem aprovação.
-- Não declarar testes aprovados sem executá-los. Ao concluir uma etapa: atualizar `docs/CHANGELOG.md` e o controle de execução em `docs/PLANO_DE_EXECUCAO.md`.
+- Não declarar testes aprovados sem executá-los. Ao concluir uma etapa: atualizar o controle de execução em `docs/PLANO_DE_EXECUCAO.md`.
 - Conflito com a especificação: registrar divergência e pedir decisão antes de alterar regra financeira aprovada.
 
 ## Fluxo Git obrigatório (Pull Request)
@@ -26,6 +26,7 @@ Branches permanentes: `main` (produção) e `homolog` (homologação). Ambas pro
 - Prefixos de branch: `feat/`, `fix/`, `hotfix/`, `docs/`, `chore/`, `test/`, `refactor/`.
 - **Título do PR** (conferido pelo check "Título no padrão"): `<tipo>: Etapa XX - Card #N / <título>`, ex.: `feat: Etapa 01 - Card #10 / componentes base de interface`. Release: `Homolog -> Main` (descrição com um item por PR que entra: título, resumo e labels; o PR leva as labels de todos esses PRs mais `Release`). Sincronização: `sync: Main -> Homolog`. Sem card (ex.: HotFix urgente): `fix|test|refactor|chore|docs|ci: <título>`; `feat` sempre tem card. Tipos: `feat`, `fix`, `docs`, `chore`, `ci`, `test`, `refactor`. Fonte da regra: `.github/workflows/titulo-pr.yml` (se mudar, mude lá primeiro).
 - Ao terminar: `git push -u origin <branch>` e `gh pr create --base <homolog|main>`, descrição em português (o que mudou, por quê, como testar, checklist de segurança), referenciando a issue do quadro.
+- **Changelog**: cada PR cria o próprio arquivo em `docs/changelog/` (ex.: `etapa-01-card-14.md`) e **não** edita o `docs/CHANGELOG.md`. Antes da release, `npm run changelog:release` junta os arquivos, em um PR `chore: changelog da release DD/MM/AAAA` para a `homolog`. Regras: `docs/changelog/README.md`.
 - **Nunca** fazer merge do PR: o responsável revisa e faz o merge.
 - Tags de etapa e de versão somente depois do merge na `main`.
 - Após o merge: `git switch homolog && git pull` antes de começar a próxima tarefa.

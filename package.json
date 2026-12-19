@@ -59,7 +59,9 @@
     "test:e2e": "playwright test",
     "web": "expo start --web --localhost",
     "check:secrets": "node scripts/check-secrets.mjs",
-    "check": "npm run check:no-skip && npm run lint && npm run typecheck && npm test",
+    "check:changelog": "node scripts/changelog.mjs check",
+    "changelog:release": "node scripts/changelog.mjs release",
+    "check": "npm run check:no-skip && npm run check:changelog && npm run lint && npm run typecheck && npm test",
     "docs": "node scripts/docs-server.mjs",
     "check:no-skip": "node scripts/check-no-skip.mjs"
   },

@@ -8,7 +8,10 @@ import { useThemeColors } from '@/theme/use-theme-colors';
 
 import { useShell } from './shell-context';
 
-export type NavItemProps = TabTriggerSlotProps & {
+// O expo-router declara o `ref` com o tipo do componente `View`, mas o que chega é o elemento do
+// `Pressable`. Aqui o `ref` ganha o tipo real, sem precisar de conversão (cast).
+export type NavItemProps = Omit<TabTriggerSlotProps, 'ref'> & {
+  ref?: Ref<ComponentRef<typeof Pressable>>;
   label: string;
   /** `bottom`: menu inferior do celular. `side`: menu lateral do tablet/desktop. */
   variant: 'bottom' | 'side';
@@ -30,15 +33,15 @@ export function NavItem({ label, variant, isFocused, onPress, ref, ...props }: N
   const { focusStyle, focusHandlers } = useFocusRing();
   const active = Boolean(isFocused);
 
-  // `aria-current` é aceito pelo react-native-web, mas não está nos tipos do React Native.
-  const current = { 'aria-current': active ? 'page' : undefined } as object;
+  // `aria-current` é aceito pelo react-native-web, mas não está nos tipos do React Native:
+  // por isso entra espalhado (`{...current}`), e não como propriedade escrita direto no JSX.
+  const current = { 'aria-current': active ? 'page' : undefined };
 
   return (
     <Pressable
       {...props}
       {...current}
-      // O TabTrigger repassa um `ref`; o cast só ajusta o tipo (mesmo caso do template).
-      ref={ref as unknown as Ref<ComponentRef<typeof Pressable>>}
+      ref={ref}
       role="link"
       onPress={(event: GestureResponderEvent) => {
         if (!active) shell.requestHeadingFocus();

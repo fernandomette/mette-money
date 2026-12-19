@@ -23,7 +23,7 @@ test.describe('/login', () => {
     expect(erros).toEqual([]);
   });
 
-  test('entrar leva à verificação de dispositivo, que leva ao app', async ({ page }) => {
+  test('entrar leva à verificação de dispositivo, que leva à escolha de ambiente', async ({ page }) => {
     await page.goto('/login');
 
     await page.getByRole('textbox', { name: 'E-mail' }).fill('pessoa@exemplo.com');
@@ -35,7 +35,8 @@ test.describe('/login', () => {
     await page.getByRole('textbox', { name: 'Código de segurança' }).fill('123456');
     await page.getByRole('button', { name: 'Validar acesso' }).click();
 
-    await expect(page).toHaveURL(/\/$/);
+    await expect(page).toHaveURL(/\/workspaces$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Escolher ambiente' })).toBeVisible();
   });
 
   test('envio vazio mostra o resumo de erros', async ({ page }) => {

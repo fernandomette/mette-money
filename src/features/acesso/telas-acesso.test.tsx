@@ -152,11 +152,11 @@ describe('/invite', () => {
 });
 
 describe('/verify', () => {
-  it('código válido entra no app', () => {
+  it('código válido leva à escolha de ambiente', () => {
     render(<VerifyScreen />);
     digitar('Código de segurança', '123456');
     fireEvent.click(botao('Validar acesso'));
-    expect(navegacao.replace).toHaveBeenCalledWith('/');
+    expect(navegacao.replace).toHaveBeenCalledWith('/workspaces');
   });
 
   it.each([

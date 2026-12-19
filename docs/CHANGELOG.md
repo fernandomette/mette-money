@@ -4,29 +4,6 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
 ## [Não lançado]
 
-### Etapa 01 — Navegação principal e telas das abas (15/12/2026)
-
-- Rotas do ambiente (spec seção 11) em `src/app/w/[workspaceId]/`: `home` (Início), `monthly` (Mensal), `new` (Lançar), `cards` (Cartões) e `accounts` (Contas); `/w/:id` sozinho abre o Início. Id de ambiente desconhecido mostra "Ambiente não encontrado" (`ScreenState` sem acesso), sem menu e sem nenhum valor.
-- Raiz (`src/app/_layout.tsx`) passa a ser uma pilha (`Stack`). As telas do template (`index`, `explore`, `componentes`) foram para o grupo `src/app/(tabs)/`, sem mudar as URLs, porque as abas do template redirecionavam para `/` qualquer rota não declarada. É a mesma troca planejada pelo card #14.
-- Casca do app (`src/components/shell/`): abas "headless" do expo-router com menu próprio. Menu **inferior** abaixo de 768px e **lateral** a partir de 768px (200px no tablet, 240px no desktop).
-  - Cada item é um link (`<a href>` na web) com `aria-current="page"`. A aba ativa também tem negrito, barra indicadora e fundo, não só a cor.
-  - Ao trocar de aba, o foco vai para o título (h1) da tela nova e o título do navegador muda ("Cartões · Mette Money").
-  - "Pular para o conteúdo" é o primeiro item do Tab na web.
-  - A casca só é desenhada no navegador (`useIsClient`), para o HTML do servidor não divergir do layout pela largura da tela (erro de hidratação #418).
-- Cabeçalho na faixa da marca com ambiente ativo, "Período: Dezembro 2026" e selo "Dados fictícios".
-- Telas com o layout dos protótipos 10.2–10.4:
-  - Início: saldo disponível, receitas, despesas pagas, faturas pendentes e saldo projetado, todos calculados em centavos por `dashboardSummary`.
-  - Mensal: despesas com status em texto, orçamento livre, pendências anteriores e receitas.
-  - Lançar: formulário com Zod e `parseMoney`, que avisa que nada foi gravado.
-  - Cartões: grupos de faturamento que abrem e fecham (`aria-expanded`).
-  - Contas: disponível e investimentos ocultos com botão mostrar/ocultar.
-  - Ações de telas futuras mostram um aviso de "chega na Etapa X".
-- Fixtures fictícias em `src/fixtures/` (ids `ficticio-*`, bancos "A/B/C" e "X/Y", dinheiro em `Money`). Os totais batem entre as abas: disponível R$ 8.450,00 e projetado R$ 6.620,00. Também entram `src/domain/period` (`formatPeriod`) e `src/hooks/use-breakpoint.ts`.
-- Testes:
-  - Vitest: item do menu, resumo do Início, período e regras das fixtures.
-  - E2E: `e2e/navegacao.spec.ts` substitui os testes do template. Cobre clique e teclado, foco no título, link de pular, botões entre abas, cartões, investimentos, formulário e ambiente inexistente, nos projetos desktop e celular e nas larguras 320, 768 e 1024px (posição do menu e sem rolagem lateral).
-- `playwright.config.ts`: porta configurável por `E2E_PORT` (padrão 8091), para rodar E2E em duas worktrees ao mesmo tempo.
-
 ### Etapa 01 — Estados de tela padronizados (14/12/2026)
 
 - `src/components/ui/screen-state.tsx`: componente `ScreenState` com os sete estados da spec (seção 10): carregando, vazio, erro, sem conexão, conflito de versão, sem acesso e sucesso. Cada estado tem título e texto padrão em português (trocáveis por tela), símbolo decorativo além da cor e ações opcionais (principal e de apoio) com o `Button`. O título usa o `SectionHeader`.

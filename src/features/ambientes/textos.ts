@@ -1,8 +1,6 @@
 /**
  * Textos e rótulos das telas de ambientes (card #15). Só textos de interface, sem dados.
  */
-import type { Href } from 'expo-router';
-
 import type { InactiveReason, WorkspaceRole } from '@/domain/workspace';
 import type { WorkspaceTimezone, WorkspaceType } from '@/schemas/novo-ambiente';
 
@@ -47,11 +45,8 @@ export const inactiveTexts: Record<InactiveReason, { title: string; message: str
   },
 };
 
-/**
- * Rotas de acesso do card #14 (/login e /invite). Enquanto o #14 não entra, elas ainda não
- * existem; o `as Href` evita que as rotas tipadas do Expo acusem erro até lá.
- */
+/** Rotas de acesso (card #14) usadas pelas telas de ambientes. */
 export const accessRoutes = {
-  login: '/login' as Href,
-  invite: '/invite' as Href,
-};
+  login: '/login',
+  invite: '/invite',
+} as const;

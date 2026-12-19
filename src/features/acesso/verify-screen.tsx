@@ -37,8 +37,8 @@ export function VerifyScreen() {
   const validar = form.handleSubmit(({ codigo }) => {
     if (codigo === codigoInvalido) return setAvisoDoEnvio('invalido');
     if (codigo === codigoExpirado) return setAvisoDoEnvio('expirado');
-    // O card #15 troca o destino para /workspaces (escolha de ambiente).
-    router.replace('/');
+    // /workspaces decide a entrada: aguardar convite, entrar direto ou escolher o ambiente.
+    router.replace('/workspaces');
   });
 
   function reenviar() {

@@ -24,6 +24,7 @@ export default function NovoAmbienteScreen() {
   const form = useZodForm(novoAmbienteSchema, novoAmbienteInicial);
   const voltar = () => router.replace({ pathname: '/workspaces', params: { cenario: name, trocar: '1' } });
 
+  // TODO(#22): `canCreate` vem do cenário fictício da URL; a autorização real é validada no servidor.
   if (!scenario.canCreate) {
     return (
       <TelaCheia title="Novo ambiente">

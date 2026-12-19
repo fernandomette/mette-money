@@ -6,7 +6,7 @@
  */
 import { z } from 'zod';
 
-import { isCurrencyCode, type CurrencyCode } from '@/domain/money';
+import { isCurrencyCode } from '@/domain/money';
 
 export const workspaceTypes = ['familiar', 'pessoal', 'compartilhado'] as const;
 export type WorkspaceType = (typeof workspaceTypes)[number];
@@ -32,10 +32,7 @@ export const novoAmbienteSchema = z.object({
     .min(workspaceNameLimits.min, `Informe um nome com pelo menos ${workspaceNameLimits.min} caracteres.`)
     .max(workspaceNameLimits.max, `Use no máximo ${workspaceNameLimits.max} caracteres.`),
   tipo: z.string().pipe(z.enum(workspaceTypes, { error: 'Escolha o tipo do ambiente.' })),
-  moeda: z
-    .string()
-    .refine(isCurrencyCode, 'Escolha a moeda do ambiente.')
-    .transform((value) => value as CurrencyCode),
+  moeda: z.string().refine(isCurrencyCode, 'Escolha a moeda do ambiente.'),
   fuso: z.string().pipe(z.enum(workspaceTimezones, { error: 'Escolha o fuso horário.' })),
 });
 

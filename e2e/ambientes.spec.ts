@@ -76,7 +76,8 @@ test.describe('/workspaces', () => {
     await expect(page.getByRole('button', { name: 'Criar ambiente' })).toHaveCount(0);
     await page.getByRole('button', { name: 'Tenho um convite' }).click();
     await expect(page).toHaveURL(/\/invite$/);
-    expect(erros.filter((erro) => !/404|not found/i.test(erro))).toEqual([]);
+    await expect(page.getByRole('button', { name: 'Aceitar convite' })).toBeVisible();
+    expect(erros).toEqual([]);
   });
 
   test('zero vínculos com autorização: convida a criar o primeiro', async ({ page }) => {
@@ -210,5 +211,6 @@ test.describe('/inactive', () => {
     await page.goto('/inactive?motivo=usuario');
     await page.getByRole('button', { name: 'Sair' }).click();
     await expect(page).toHaveURL(/\/login$/);
+    await expect(page.getByRole('button', { name: 'Entrar' })).toBeVisible();
   });
 });

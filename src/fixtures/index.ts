@@ -9,6 +9,7 @@
  * O card #19 consolida estas fixtures e o card #18 as liga aos adaptadores.
  */
 export { accounts, type FixtureAccount } from './accounts';
+export { activeWorkspace, findWorkspace, type FixtureWorkspace } from './active-workspace';
 export { billingGroups, invoiceTotal, type FixtureBillingGroup, type FixtureCard } from './cards';
 export {
   categories,
@@ -20,4 +21,3 @@ export {
   type FixtureExpenseGroup,
   type FixtureStatus,
 } from './monthly';
-export { ACTIVE_WORKSPACE_ID, findWorkspace, workspaces, type FixtureWorkspace } from './workspaces';

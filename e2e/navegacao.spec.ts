@@ -1,10 +1,10 @@
 // Navegação principal (card #16): abas Início, Mensal, Lançar, Cartões e Contas, cabeçalho com
 // ambiente e período, menu inferior no celular e lateral no tablet/desktop.
 // Roda nos dois projetos (desktop e celular) e, no fim, em 320, 768 e 1024px de largura.
-// Só dados fictícios (ambiente `ficticio-familiar`).
+// Só dados fictícios (ambiente `ficticio-familia`).
 import { expect, test, type Page } from '@playwright/test';
 
-const AMBIENTE = '/w/ficticio-familiar';
+const AMBIENTE = '/w/ficticio-familia';
 
 const abas = [
   { nome: 'Início', rota: 'home' },

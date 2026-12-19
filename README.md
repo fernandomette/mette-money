@@ -115,7 +115,9 @@ Abra o endereço exibido (normalmente `http://localhost:8081`).
 | `npm run typecheck` | Checagem de tipos TypeScript (modo estrito) |
 | `npm test` | Testes unitários (Vitest), em `tests/` e `src/` |
 | `npm run test:e2e` | Testes ponta a ponta (Playwright), em `e2e/`: gera o build web, abre no Chromium e testa em celular e desktop. Na primeira vez, instale o navegador com `npx playwright install chromium` |
-| `npm run check` | Roda `lint`, `typecheck` e `test` em sequência; use antes de abrir um PR |
+| `npm run check` | Roda `check:no-skip`, `check:changelog`, `lint`, `typecheck` e `test` em sequência; use antes de abrir um PR |
+| `npm run check:changelog` | Confere o nome e o formato dos arquivos de `docs/changelog/` |
+| `npm run changelog:release` | Junta os arquivos de `docs/changelog/` no `docs/CHANGELOG.md` e os apaga; só na preparação da release |
 | `npm run check:secrets` | Procura arquivos/segredos proibidos antes de commitar |
 
 ## Rotina diária
@@ -174,6 +176,8 @@ Duas branches permanentes, ambas protegidas por rulesets (*Settings → Rules �
    git switch homolog
    git pull
    ```
+
+**Changelog:** cada PR cria o próprio arquivo em `docs/changelog/` (ex.: `etapa-01-card-14.md`) e não edita o `docs/CHANGELOG.md`, para PRs em paralelo não entrarem em conflito. O check **"Changelog do card"** (`.github/workflows/changelog.yml`) confere. Na release, `npm run changelog:release` junta tudo; o passo a passo está em [`docs/changelog/README.md`](docs/changelog/README.md).
 
 As tarefas ficam no quadro Kanban do projeto, compartilhado com a API. Uma issue só fecha automaticamente (`Closes #N`) quando o PR chega à `main`, ou seja, no release.
 

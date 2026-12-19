@@ -1,9 +1,11 @@
-// Abas do template do Expo (Home, Explore, Componentes). Ficam neste grupo `(tabs)` para não
-// prenderem as outras rotas do app: as abas "headless" redirecionam para `/` qualquer rota que
-// não esteja declarada nelas. O grupo (entre parênteses) não aparece na URL.
-// Sai junto com o template no card #19.
 import AppTabs from '@/components/app-tabs';
 
-export default function TemplateTabsLayout() {
+/**
+ * Grupo `(tabs)`: telas com a barra de abas (hoje as do template e a vitrine /componentes).
+ * O nome entre parênteses organiza os arquivos, mas não entra na URL: `/explore` continua `/explore`.
+ * A barra de abas fica só aqui. Rotas de outros grupos (ex.: `(ambientes)`) não passam por ela,
+ * então não são redirecionadas para `/` pelas abas do template.
+ */
+export default function TabsLayout() {
   return <AppTabs />;
 }

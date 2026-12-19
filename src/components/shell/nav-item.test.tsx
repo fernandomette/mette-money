@@ -5,14 +5,13 @@ import userEvent from '@testing-library/user-event';
 import { useEffect, type ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { workspaces, type FixtureWorkspace } from '@/fixtures';
+import { activeWorkspace } from '@/fixtures';
 
 import { NavItem } from './nav-item';
 import { ShellProvider, useShell } from './shell-context';
 
 afterEach(cleanup);
 
-const workspace = workspaces[0] as FixtureWorkspace;
 let shell: ReturnType<typeof useShell> | undefined;
 
 // Guarda o contexto da casca para o teste conferir o pedido de foco (num efeito, fora da renderização).
@@ -26,7 +25,7 @@ function CaptureShell() {
 
 function renderInShell(children: ReactNode) {
   return render(
-    <ShellProvider workspace={workspace}>
+    <ShellProvider workspace={activeWorkspace}>
       <CaptureShell />
       {children}
     </ShellProvider>,
@@ -35,15 +34,15 @@ function renderInShell(children: ReactNode) {
 
 describe('NavItem (item do menu principal)', () => {
   it('é um link com o endereço da aba', () => {
-    renderInShell(<NavItem label="Cartões" variant="side" href="/w/ficticio-familiar/cards" isFocused={false} />);
+    renderInShell(<NavItem label="Cartões" variant="side" href="/w/ficticio-familia/cards" isFocused={false} />);
 
     const link = screen.getByRole('link', { name: 'Cartões' });
-    expect(link).toHaveAttribute('href', '/w/ficticio-familiar/cards');
+    expect(link).toHaveAttribute('href', '/w/ficticio-familia/cards');
     expect(link).not.toHaveAttribute('aria-current');
   });
 
   it('marca a aba ativa com aria-current="page" (não só pela cor)', () => {
-    renderInShell(<NavItem label="Início" variant="bottom" href="/w/ficticio-familiar/home" isFocused />);
+    renderInShell(<NavItem label="Início" variant="bottom" href="/w/ficticio-familia/home" isFocused />);
 
     expect(screen.getByRole('link', { name: 'Início' })).toHaveAttribute('aria-current', 'page');
   });
@@ -52,7 +51,7 @@ describe('NavItem (item do menu principal)', () => {
     const user = userEvent.setup();
     const onPress = vi.fn((event: { preventDefault: () => void }) => event.preventDefault());
     renderInShell(
-      <NavItem label="Mensal" variant="side" href="/w/ficticio-familiar/monthly" isFocused={false} onPress={onPress} />,
+      <NavItem label="Mensal" variant="side" href="/w/ficticio-familia/monthly" isFocused={false} onPress={onPress} />,
     );
 
     await user.click(screen.getByRole('link', { name: 'Mensal' }));
@@ -69,7 +68,7 @@ describe('NavItem (item do menu principal)', () => {
       <NavItem
         label="Início"
         variant="side"
-        href="/w/ficticio-familiar/home"
+        href="/w/ficticio-familia/home"
         isFocused
         onPress={(event) => event.preventDefault()}
       />,

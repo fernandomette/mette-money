@@ -1,5 +1,5 @@
 /**
- * DADOS FICTÍCIOS — contas do ambiente `ficticio-familiar` (Etapa 01). Nenhum dado real:
+ * DADOS FICTÍCIOS — contas do ambiente `ficticio-familia` (Etapa 01). Nenhum dado real:
  * bancos "A/B/C" e valores inventados, escolhidos para o total bater com o protótipo 10.2.
  */
 import type { Money } from '@/domain/money';

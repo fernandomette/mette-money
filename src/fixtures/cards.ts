@@ -1,5 +1,5 @@
 /**
- * DADOS FICTÍCIOS — cartões do ambiente `ficticio-familiar` (Etapa 01), no formato do protótipo
+ * DADOS FICTÍCIOS — cartões do ambiente `ficticio-familia` (Etapa 01), no formato do protótipo
  * 10.3: banco/titular → grupo de faturamento → cartões nomeáveis. Bancos "X/Y" inventados.
  * O total da fatura não é guardado: é a soma dos cartões (ver `invoiceTotal`).
  */

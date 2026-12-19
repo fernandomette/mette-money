@@ -4,6 +4,10 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
 ## [Não lançado]
 
+O que ainda não foi lançado fica em [`docs/changelog/`](changelog/README.md), um arquivo por card. `npm run changelog:release` junta tudo aqui.
+
+## [Release 15/12/2026] - PR #64 (homolog -> main)
+
 ### Etapa 01 — Estados de tela padronizados (14/12/2026)
 
 - `src/components/ui/screen-state.tsx`: componente `ScreenState` com os sete estados da spec (seção 10): carregando, vazio, erro, sem conexão, conflito de versão, sem acesso e sucesso. Cada estado tem título e texto padrão em português (trocáveis por tela), símbolo decorativo além da cor e ações opcionais (principal e de apoio) com o `Button`. O título usa o `SectionHeader`.
@@ -63,6 +67,8 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 - Novo script `npm run docs` (`scripts/docs-server.mjs`): servidor local, só em `127.0.0.1:8095`, que renderiza `METTE_MONEY_PROJECT_SPEC.mdx` e `METTE_MONEY_IMPLEMENTATION_ROADMAP.mdx` com as maquetes (Screen, Panel, Stage...) e os diagramas mermaid. Relê o arquivo a cada acesso. Só abre arquivos `.mdx` da pasta `docs/`.
 - Dependências de desenvolvimento: `@mdx-js/mdx`, `remark-gfm`, `remark-frontmatter` e `mermaid`. Ferramenta de desenvolvimento, não entra no build do app.
 
+## [Release 14/12/2026] - PR #56 (homolog -> main)
+
 ### Etapa 01 — CI no GitHub Actions (14/12/2026)
 
 - Workflow `.github/workflows/ci.yml`: em todo PR e push para `homolog` e `main`, sem secrets e com permissão só de leitura, roda dois checks em paralelo:
@@ -87,6 +93,8 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 - Comentários comuns no PR não cancelam mais uma revisão em andamento; só um push novo cancela.
 - Comentários da revisão citam sempre o ID exato do roteiro; o resumo das checagens aparece também no log.
 - O revisor só comenta: edição, commit e push ficam bloqueados e a API do GitHub é usada só para leitura.
+
+## [Release 14/12/2026] - PR #49 (homolog -> main)
 
 ### Revisão automática de PR (14/12/2026)
 

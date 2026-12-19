@@ -1,5 +1,5 @@
 /**
- * DADOS FICTÍCIOS — planejamento de dezembro/2026 do ambiente `ficticio-familiar` (Etapa 01),
+ * DADOS FICTÍCIOS — planejamento de dezembro/2026 do ambiente `ficticio-familia` (Etapa 01),
  * no formato do protótipo 10.2 (Planejamento mensal e Receitas). Nenhum dado real.
  */
 import type { Money } from '@/domain/money';

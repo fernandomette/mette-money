@@ -1,11 +1,20 @@
 import { describe, expect, it } from 'vitest';
 
-import { accounts, billingGroups, expenseGroups, findWorkspace, previousPending, revenues, workspaces } from '@/fixtures';
+import {
+  accounts,
+  activeWorkspace,
+  billingGroups,
+  expenseGroups,
+  findWorkspace,
+  previousPending,
+  revenues,
+} from '@/fixtures';
+import { workspaceScenarios } from '@/fixtures/workspaces';
 
 // Garante que as fixtures continuam claramente fictícias (roadmap seção 3, item 6).
 describe('fixtures fictícias', () => {
   const ids = [
-    ...workspaces.map((w) => w.id),
+    activeWorkspace.id,
     ...accounts.map((a) => a.id),
     ...billingGroups.flatMap((g) => [g.id, ...g.cards.map((c) => c.id)]),
     ...expenseGroups.flatMap((g) => [g.id, ...g.expenses.map((e) => e.id), ...g.budgets.map((b) => b.id)]),
@@ -30,8 +39,14 @@ describe('fixtures fictícias', () => {
     }
   });
 
+  it('o ambiente aberto é um dos vínculos da tela de ambientes, com o mesmo nome', () => {
+    expect(workspaceScenarios.varios.memberships).toContainEqual(
+      expect.objectContaining({ workspaceId: activeWorkspace.id, workspaceName: activeWorkspace.name }),
+    );
+  });
+
   it('encontra o ambiente pelo id e devolve undefined para id desconhecido', () => {
-    expect(findWorkspace('ficticio-familiar')?.name).toBe('Financeiro familiar');
+    expect(findWorkspace('ficticio-familia')?.name).toBe('Financeiro familiar');
     expect(findWorkspace('outro')).toBeUndefined();
     expect(findWorkspace(undefined)).toBeUndefined();
   });

@@ -40,7 +40,7 @@
 | 10 | Publicação futura | Supabase Cloud, Netlify, Registro.br/DNS, Resend (SMTP) | **Somente com sua autorização expressa** | — |
 | 11 | Inteligência artificial (LLM, RAG, MCP) | Provedor de LLM (proposta: Anthropic) | TIA01–TIA10 + T01–T05 nas superfícies de IA | — |
 
-**Regra de ouro:** uma etapa por vez → testes → documentação/CHANGELOG → commit → push → só então a próxima. Decisões D01–D32 não mudam por conveniência técnica.
+**Regra de ouro:** uma etapa por vez → testes → documentação e changelog (`docs/changelog/`) → commit → push → só então a próxima. Decisões D01–D32 não mudam por conveniência técnica.
 
 > Nas etapas 01 a 09 **nenhuma conta nova** é necessária: tudo roda no seu computador (Expo Web + Supabase local + caixa de e-mail de teste do Supabase, chamada Inbucket/Mailpit).
 

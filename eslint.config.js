@@ -10,6 +10,24 @@ module.exports = defineConfig([
     ignores: ['dist/*', 'web-build/*', '.expo/*', 'coverage/*'],
   },
   {
+    // Dados fictícios (card #19) só servem para telas de maquete: regra de negócio e serviços
+    // reais nunca leem `src/fixtures`, para que nenhum dado de exemplo vaze para um fluxo real.
+    files: ['src/domain/**/*.{ts,tsx}', 'src/services/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['@/fixtures', '@/fixtures/*', '**/fixtures', '**/fixtures/*'],
+              message: 'Dados fictícios não entram em src/domain nem em src/services.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     // Dinheiro nunca em ponto flutuante (spec seção 4, card #11). Nestes arquivos o lint barra as
     // ferramentas típicas de conta com number decimal; use bigint de centavos (`@/domain/money`).
     files: ['src/domain/money/**/*.ts', 'src/components/ui/currency-field.tsx'],
